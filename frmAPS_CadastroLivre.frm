@@ -114,7 +114,8 @@ Private Sub cmdProd_Click()
     If APS_CadLivreSalvarProduto(txtCod.Text, txtNomeProd.Text, msg) Then
         txtCodPar.Text = Trim$(txtCod.Text)
         txtCod.Text = "": txtNomeProd.Text = ""
-        AtualizarCadastros\n        Aviso "Produto cadastrado e disponivel na lista do APS."
+        AtualizarCadastros
+        Aviso "Produto cadastrado e disponivel na lista do APS."
     Else
         Aviso msg, True
     End If
@@ -124,7 +125,8 @@ Private Sub cmdMaq_Click()
     Dim msg As String
     If APS_CadLivreSalvarMaquina(txtMaqNova.Text, msg) Then
         txtMaqPar.Text = Trim$(txtMaqNova.Text): txtMaqNova.Text = ""
-        AtualizarCadastros\n        Aviso "Maquina cadastrada e disponivel na lista do APS."
+        AtualizarCadastros
+        Aviso "Maquina cadastrada e disponivel na lista do APS."
     Else
         Aviso msg, True
     End If
@@ -201,6 +203,7 @@ Private Sub cmdExcluir_Click()
 End Sub
 
 Private Sub cmdAtualizar_Click()
+    AtualizarCadastros
     AtualizarLista
     Aviso "Lista atualizada."
 End Sub
