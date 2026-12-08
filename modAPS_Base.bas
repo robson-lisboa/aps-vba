@@ -1296,7 +1296,13 @@ Public Function APS_LerOps(ByRef ops() As tOperacao) As Long
 
     ' ID tecnico (coluna K): garante que toda linha de dados tenha ID persistente antes de ler.
     ' O ID vem da coluna K; a linha fisica NUNCA e a identidade da OP.
-    APS_GarantirIDs
+    If Not APS_GarantirIDs() Then
+
+        APS_LerOps = -1
+
+        Exit Function
+
+    End If
     cId = APS_Col(ws, H_ID())
 
     ult = ws.Cells(ws.Rows.Count, cPro).End(xlUp).Row
@@ -2070,7 +2076,7 @@ Public Function APS_SalvarOperacao(ByRef nv As tOperacao, ByVal ehNovo As Boolea
 
     On Error GoTo Falha
 
-    APS_GarantirIDs
+    If Not APS_GarantirIDs() Then Exit Function
     n = APS_LerOps(ops)
     If n < 0 Then Exit Function
     ReDim Preserve ops(1 To n + 2)
