@@ -2702,7 +2702,13 @@ Public Function APS_LimparSetupsOrfaos(ByRef ops() As tOperacao, ByVal n As Long
     Next i
 
     If Len(msg) > 0 Then
-        MsgBox "N" & ChrW(227) & "o foi poss" & ChrW(237) & "vel fazer backup de algumas linhas:" & vbCrLf & msg, vbExclamation, APS_TITULO
+        MsgBox "N" & ChrW(227) & "o foi poss" & ChrW(237) & "vel fazer backup de algumas linhas:" & vbCrLf & msg & _
+               "A limpeza foi cancelada antes de apagar qualquer linha.", vbExclamation, APS_TITULO
+        If Not ws Is Nothing Then
+            APS_Ocupado = APS_Ocupado - 1
+            APS_Reproteger ws, est
+        End If
+        Exit Function
     End If
 
     ' [PEN-B-06] Fase 2: aplica a limpeza.
