@@ -1744,29 +1744,37 @@ Private Sub APS_RemapearIdPai(ByVal ws As Worksheet, ByVal antigo As String, ByV
     Next r
 End Sub
 
-Public Sub APS_GarantirIDs()
-    Dim ws As Worksheet, cId As Long, cPro As Long, cCod As Long
-    Dim ult As Long, r As Long, i As Long, v As String, vistos As String
-    Dim pend() As Long, np As Long
+Public Function APS_GarantirIDs() As Boolean
+    Dim ws As Worksheet, cId As Long, cPro As Long, cCod As Long, cObs As Long
+    Dim ult As Long, ultObs As Long, ultBk As Long, r As Long, i As Long
+    Dim v As String, vistos As String, pend() As Long, np As Long
     Dim primeira As Boolean, prox As Long, mx As Long
     Dim est As Boolean, ocupou As Boolean, escondida As Boolean
-    Dim ids() As String
+    Dim ids() As String, valoresId() As Variant, formatosId() As Variant, valoresObs() As Variant
+    Dim proxAnt As String, erroTexto As String, rollbackOk As Boolean
 
-    On Error GoTo Sai
+    On Error GoTo Falha
 
     Set ws = APS_Aba(APS_ABA_OPS)
-    If ws Is Nothing Then Exit Sub
-    If APS_Col(ws, H_INI()) = 0 Then Exit Sub       ' layout antigo: a migracao cuida disso
+    If ws Is Nothing Then Err.Raise vbObjectError + 2101, "APS_GarantirIDs", "A aba de operações não foi encontrada."
+    If APS_Col(ws, H_INI()) = 0 Then
+        APS_GarantirIDs = True
+        Exit Function
+    End If
 
     cPro = APS_Col(ws, H_PRO())
     cCod = APS_Col(ws, H_COD())
-    If cPro = 0 Or cCod = 0 Then Exit Sub
+    cObs = APS_Col(ws, H_OBS())
+    If cPro = 0 Or cCod = 0 Then Err.Raise vbObjectError + 2102, "APS_GarantirIDs", "Cabeçalhos Produto/Código não encontrados."
 
     cId = APS_Col(ws, H_ID())
-
     ult = ws.Cells(ws.Rows.Count, cPro).End(xlUp).Row
     r = ws.Cells(ws.Rows.Count, cCod).End(xlUp).Row
     If r > ult Then ult = r
+    ultObs = 1
+    If cObs > 0 Then ultObs = ws.Cells(ws.Rows.Count, cObs).End(xlUp).Row
+    ultBk = ult
+    If ultObs > ultBk Then ultBk = ultObs
 
     ReDim pend(1 To IIf(ult < 2, 1, ult))
     ReDim ids(1 To IIf(ult < 2, 1, ult))
@@ -1775,7 +1783,6 @@ Public Sub APS_GarantirIDs()
         If Len(APS_Txt(ws.Cells(r, cPro).Value)) > 0 Or Len(APS_Txt(ws.Cells(r, cCod).Value)) > 0 Then
             v = ""
             If cId > 0 Then v = APS_Txt(ws.Cells(r, cId).Value)
-
             If Len(v) > 0 And IsNumeric(v) And InStr(vistos, "|" & v & "|") = 0 Then
                 vistos = vistos & "|" & v & "|"
             Else
@@ -1786,28 +1793,45 @@ Public Sub APS_GarantirIDs()
     Next r
 
     If cId > 0 Then escondida = CBool(ws.Columns(cId).Hidden)
-
-    ' caminho rapido: nada a gravar e a coluna ja esta oculta
-    If np = 0 And (cId = 0 Or escondida) Then Exit Sub
+    If np = 0 And (cId = 0 Or escondida) Then
+        APS_GarantirIDs = True
+        Exit Function
+    End If
 
     est = APS_Liberar(ws)
     APS_Ocupado = APS_Ocupado + 1
     ocupou = True
 
     If cId = 0 Then cId = APS_ColID(ws, True)
+    If cId = 0 Then Err.Raise vbObjectError + 2103, "APS_GarantirIDs", "Não foi possível criar a coluna técnica de ID."
 
-    primeira = (Len(APS_CfgLer("PROXID", "")) = 0)
+    ' Backup de todas as células que a migração pode alterar: IDs e vínculos em Observações.
+    If ultBk >= 2 Then
+        ReDim valoresId(2 To ultBk)
+        ReDim formatosId(2 To ultBk)
+        For r = 2 To ultBk
+            valoresId(r) = ws.Cells(r, cId).Value2
+            formatosId(r) = ws.Cells(r, cId).NumberFormat
+        Next r
+    End If
+    If cObs > 0 And ultObs >= 2 Then
+        ReDim valoresObs(2 To ultObs)
+        For r = 2 To ultObs
+            valoresObs(r) = ws.Cells(r, cObs).Value2
+        Next r
+    End If
+    proxAnt = APS_CfgLer("PROXID", "")
+
+    primeira = (Len(proxAnt) = 0)
     prox = IdBase()
 
     For i = 1 To np
         r = pend(i)
         v = ""
-
         If primeira Then
-            v = CStr(r)                                  ' migracao unica: mantem o numero que a linha ja usava
+            v = CStr(r)
             If InStr(vistos, "|" & v & "|") > 0 Then v = ""
         End If
-
         If Len(v) = 0 Then
             prox = prox + 1
             v = CStr(prox)
@@ -1816,7 +1840,6 @@ Public Sub APS_GarantirIDs()
                 v = CStr(prox)
             Loop
         End If
-
         vistos = vistos & "|" & v & "|"
         ws.Cells(r, cId).NumberFormat = "0"
         ws.Cells(r, cId).Value2 = CLng(v)
@@ -1824,21 +1847,57 @@ Public Sub APS_GarantirIDs()
         If CLng(v) > mx Then mx = CLng(v)
     Next i
 
-    ' O ID provisorio "R<linha>" vira o ID permanente: o idPai gravado no Setup/Limpeza acompanha.
     For i = 1 To np
         APS_RemapearIdPai ws, "R" & pend(i), ids(i)
     Next i
 
     If mx > prox Then prox = mx
-    If primeira Or prox > CLng(Val(APS_CfgLer("PROXID", "0"))) Then APS_CfgGravar "PROXID", CStr(prox)
+    If primeira Or prox > CLng(Val(proxAnt)) Then APS_CfgGravar "PROXID", CStr(prox)
+    ws.Columns(cId).Hidden = True
 
-    ws.Columns(cId).Hidden = True                        ' coluna tecnica
+    APS_GarantirIDs = True
+    GoTo Finalizar
 
-Sai:
+Falha:
+    erroTexto = Err.Description
+    rollbackOk = True
+    On Error Resume Next
+    If Not ws Is Nothing And cId > 0 And ultBk >= 2 Then
+        For r = 2 To ultBk
+            Err.Clear
+            ws.Cells(r, cId).Value2 = valoresId(r)
+            If Err.Number <> 0 Then rollbackOk = False
+            Err.Clear
+            ws.Cells(r, cId).NumberFormat = formatosId(r)
+            If Err.Number <> 0 Then rollbackOk = False
+        Next r
+    End If
+    If Not ws Is Nothing And cObs > 0 And ultObs >= 2 Then
+        For r = 2 To ultObs
+            Err.Clear
+            ws.Cells(r, cObs).Value2 = valoresObs(r)
+            If Err.Number <> 0 Then rollbackOk = False
+        Next r
+    End If
+    If Len(proxAnt) > 0 Or Err.Number = 0 Then
+        Err.Clear
+        APS_CfgGravar "PROXID", proxAnt
+        If Err.Number <> 0 Then rollbackOk = False
+    End If
+    APS_GarantirIDs = False
+    If Not rollbackOk Then
+        MsgBox "Falha na migração de IDs: " & erroTexto & vbCrLf & _
+               "A restauração também encontrou erro. Não continue usando a planilha; confira os IDs e vínculos antes de salvar novas operações.", vbCritical, APS_TITULO
+    Else
+        MsgBox "A migração de IDs foi cancelada: " & erroTexto & vbCrLf & _
+               "Os valores de ID, vínculos de Setup/Limpeza e contador foram restaurados.", vbCritical, APS_TITULO
+    End If
+
+Finalizar:
     On Error Resume Next
     If ocupou Then APS_Ocupado = APS_Ocupado - 1
     If est Then APS_Reproteger ws, est
-End Sub
+End Function
 
 ' Limpa uma linha de dados (A:J e o ID da coluna K). A linha nao e excluida fisicamente.
 Public Sub APS_LimparLinha(ByVal ws As Worksheet, ByVal linha As Long)
