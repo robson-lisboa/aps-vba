@@ -168,12 +168,18 @@ Public Function APS_CadLivreSalvarParametro(ByVal idReg As Long, ByVal processo 
     ByVal ativo As Boolean, ByRef msg As String) As Long
     Dim id() As Long, pr() As String, cd() As String, mq() As String, pa() As String, vl() As String, un() As String, ac() As Boolean
     Dim n As Long, i As Long, mx As Long, s As String
+    Dim ms() As String, nmq As Long, j As Long, achouMaq As Boolean
     processo = Trim$(processo): codigo = Trim$(codigo): maquina = Trim$(maquina)
     parametro = Trim$(parametro): valor = Trim$(valor): unidade = Trim$(unidade)
     If Len(processo) = 0 Or Len(codigo) = 0 Or Len(maquina) = 0 Or Len(parametro) = 0 Or Len(valor) = 0 Or Len(unidade) = 0 Then
         msg = "Preencha processo, produto, maquina, parametro, valor e unidade.": Exit Function
     End If
     If APS_IndiceProduto(codigo) = 0 Then msg = "Produto nao encontrado no cadastro.": Exit Function
+    nmq = APS_Maquinas(ms)
+    For j = 1 To nmq
+        If Igual(ms(j), maquina) Then achouMaq = True: Exit For
+    Next j
+    If Not achouMaq Then msg = "Maquina/etapa nao encontrada. Cadastre-a primeiro no topo da tela.": Exit Function
     If Len(processo) > 60 Or Len(parametro) > 60 Or Len(valor) > 80 Or Len(unidade) > 20 Then msg = "Um dos campos excede o limite permitido.": Exit Function
     n = APS_CadLivreListar(id, pr, cd, mq, pa, vl, un, ac)
     For i = 1 To n
