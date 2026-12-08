@@ -64,6 +64,23 @@ Public Function APS_CadLivreSalvarProduto(ByVal codigo As String, ByVal nome As 
     APS_CadLivreSalvarProduto = True
 End Function
 
+' Impede excluir cadastros que ja estejam referenciados em operacoes existentes.
+Private Function APS_CadLivreEmUso(ByVal chave As String, ByVal coluna As Long) As Boolean
+    Dim ws As Worksheet, ultima As Long, r As Long, valor As String
+    On Error GoTo Fim
+    Set ws = ThisWorkbook.Worksheets(APS_ABA_OPS)
+    ultima = ws.UsedRange.Row + ws.UsedRange.Rows.Count - 1
+    If ultima < 2 Then GoTo Fim
+    For r = 2 To ultima
+        valor = Trim$(CStr(ws.Cells(r, coluna).Value2))
+        If Igual(valor, chave) Then
+            APS_CadLivreEmUso = True
+            Exit Function
+        End If
+    Next r
+Fim:
+End Function
+
 Public Function APS_CadLivreRemoverProduto(ByVal codigo As String, ByRef msg As String) As Boolean
     Dim c() As String, nm() As String, n As Long, i As Long, s As String, pars As String, a() As String, f() As String
     n = APS_CadLivreProdutos(c, nm)
