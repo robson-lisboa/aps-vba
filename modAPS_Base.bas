@@ -3117,10 +3117,6 @@ Public Sub APS_AoAbrir()
     APS_PrepararMes
     If Err.Number <> 0 Then falhas = falhas & "- Preparar mes: " & Err.Description & vbCrLf: Err.Clear
 
-    ' aba SAP (so cria se ainda nao existir)
-    APS_GarantirAbaSAP
-    If Err.Number <> 0 Then falhas = falhas & "- Aba SAP: " & Err.Description & vbCrLf: Err.Clear
-
     ' cabecalho azul, dados normais (limpa azul copiado para linhas de dados)
     APS_CorrigirFormatoDados
     If Err.Number <> 0 Then falhas = falhas & "- Formato dos dados: " & Err.Description & vbCrLf: Err.Clear
