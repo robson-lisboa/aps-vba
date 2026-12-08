@@ -87,3 +87,28 @@ Os próprios comentários identificam algumas rotinas como reconstruções/adapt
 ## Estado
 
 **Não homologado.** O arquivo XLSM original não foi alterado. Nenhuma destas conclusões substitui compilação e teste funcional no Excel.
+
+
+## Análise complementar — persistência das OPs e integridade dos IDs
+
+A leitura dos fluxos de gravação confirmou os caminhos que precisam ser protegidos:
+
+- `APS_SalvarOperacao` em `modAPS_Base.bas` chama `APS_GarantirIDs` e, em seguida, calcula o encaixe. Após liberar a proteção da aba, grava a OP principal com `APS_GravarOp`, grava o Setup na linha da produção e percorre as demais operações chamando `APS_GravarHorario`. O tratamento `Falha` apenas reduz o contador de ocupação e tenta reproteger a planilha; não restaura as gravações anteriores.
+- `APS_ReencaixarLinha` em `modAPS_Motor.bas` também grava a OP alterada e depois percorre as operações deslocadas, sem backup transacional de todas as linhas afetadas.
+- `APS_GarantirIDs` é uma rotina `Sub` sem retorno de sucesso. Seu tratamento de erro salta para `Sai`, faz limpeza/reproteção e termina sem comunicar ao chamador se a migração foi concluída. `APS_SalvarOperacao` prossegue após chamá-la.
+
+### Estratégia de implementação segura
+
+Não é seguro simplesmente envolver as gravações atuais em `On Error Resume Next` ou adicionar um `On Error GoTo` genérico. A transação precisa:
+
+1. Determinar todas as linhas que serão alteradas, incluindo a linha nova escolhida para uma OP ainda não cadastrada.
+2. Fazer backup de todas essas linhas antes de liberar a proteção e antes da primeira escrita.
+3. Recusar a operação se qualquer backup falhar.
+4. Executar gravações com tratamento de erro explícito.
+5. Em caso de erro, restaurar todas as linhas e verificar se cada restauração foi concluída.
+6. Só atualizar mapas de vãos, estado de ocupação e mensagens de sucesso depois de confirmar todas as gravações.
+7. Se a restauração falhar, apresentar aviso claro de recuperação incompleta e identificar as linhas que precisam de conferência.
+
+A rotina de IDs também precisa ser transformada em operação verificável: o chamador deve receber sucesso/falha e não pode continuar a salvar uma OP quando a migração não tiver sido concluída.
+
+**Decisão técnica:** a correção não deve ser feita por substituição apressada dos procedimentos existentes. Primeiro é necessário mapear como `APS_GravarOp` escolhe a linha de uma OP nova, como `APS_GravarHorario` trata cada coluna e como as rotinas de backup/restauração interagem com proteção de planilha e eventos do Excel. Só então implementar e revisar a transação em ambos os caminhos.
