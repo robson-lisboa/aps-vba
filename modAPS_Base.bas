@@ -999,7 +999,10 @@ Public Function APS_SincronizarSetups() As Boolean
     Next i
 
     If Len(msg) > 0 Then
-        MsgBox "N" & ChrW(227) & "o foi poss" & ChrW(237) & "vel fazer backup de algumas linhas:" & vbCrLf & msg, vbExclamation, APS_TITULO
+        MsgBox "N" & ChrW(227) & "o foi poss" & ChrW(237) & "vel fazer backup de algumas linhas:" & vbCrLf & msg & _
+               "A sincroniza" & ChrW(231) & ChrW(227) & "o foi cancelada antes de qualquer grava" & ChrW(231) & ChrW(227) & "o.", _
+               vbExclamation, APS_TITULO
+        Exit Function
     End If
 
     ' REPARO: Setup/Limpeza gravado com ID provisorio "R<linha>" cuja producao ja recebeu ID definitivo
