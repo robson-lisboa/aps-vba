@@ -127,3 +127,17 @@ A rotina também é chamada indiretamente por `APS_SalvarOperacaoComSetup` via `
 ### Atenção ao backup reutilizável
 
 `APS_BackupLinha` guarda `Value2` e `NumberFormat` de cada célula até a última coluna usada no cabeçalho. Isso é suficiente apenas se as linhas afetadas forem registros de valores e se nenhum conteúdo de fórmula, comentário, validação, hiperlink ou formatação diferente de formato numérico precisar ser preservado. Antes de reaproveitar essa rotina para transações de OP, conferir a estrutura real da aba `02_Operacoes` e ampliar o backup se houver outros tipos de conteúdo relevantes.
+
+## Atualização de execução — proteção de migração de IDs
+
+**Alterações aplicadas na branch `auditoria/correcoes-sem-sap`:**
+
+1. `APS_GarantirIDs` passou de `Sub` para `Function As Boolean`. Retorna sucesso apenas quando conclui a migração ou quando não há trabalho pendente.
+2. Antes de alterar IDs, a rotina guarda os valores e formatos da coluna técnica e os valores de Observações que podem conter vínculos Setup/Limpeza; também guarda o valor anterior de `PROXID`.
+3. Se ocorrer erro durante a migração, tenta restaurar IDs, vínculos, contador e estado de ocultação da coluna. Se a restauração também falhar, informa explicitamente que a planilha precisa ser conferida antes de continuar.
+4. `APS_LerOps`, `APS_SalvarOperacao` e `APS_AtualizarCards` agora interrompem o fluxo quando a migração não confirma sucesso.
+5. `APS_LimparSetupsOrfaos` agora cancela a limpeza antes da primeira exclusão quando qualquer backup falhar.
+
+**Verificação estática após os commits:** busca no código confirmou os três chamadores de `APS_GarantirIDs` atualizados e sem chamadas antigas como Sub. A rotina de migração e os bloqueios estão presentes na branch.
+
+**Limitação importante:** isso ainda não é uma validação de compilação VBA. Não foi possível abrir o projeto no Excel neste ambiente. O backup da migração cobre os valores e formatos das células de ID e os valores dos marcadores em Observações; não é uma transação geral de toda a planilha. A gravação em cascata de OPs ainda precisa de proteção própria, e o comportamento de rollback deve ser testado em uma cópia descartável no Excel antes de uso operacional.
