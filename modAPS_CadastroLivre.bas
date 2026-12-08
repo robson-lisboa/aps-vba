@@ -125,9 +125,9 @@ Public Function APS_CadLivreSalvarMaquina(ByVal nome As String, ByRef msg As Str
     nome = Trim$(nome)
     If Len(nome) = 0 Or Len(nome) > 80 Then msg = "Informe o nome da maquina (ate 80 caracteres).": Exit Function
     If InStr(nome, "|") Or InStr(nome, ";") Then msg = "Remova os caracteres | e ; do nome.": Exit Function
-    n = APS_CadLivreMaquinas(m)
+    n = APS_Maquinas(m)
     For i = 1 To n
-        If Igual(m(i), nome) Then msg = "Maquina ja cadastrada.": Exit Function
+        If Igual(m(i), nome) Then msg = "Maquina ja cadastrada no APS.": Exit Function
     Next i
     s = APS_CfgLer(K_MAQ, "")
     If Len(s) > 0 Then s = s & ";"
