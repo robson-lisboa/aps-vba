@@ -36,3 +36,12 @@ modAPS_Motor REMOVIDO do pacote: comparando por procedimento (sem diferenca de m
 - Remocao de produto/maquina existe no modulo com bloqueio quando ha parametros vinculados, mas a tela inicial oferece exclusao de parametros; nao apagar produto/maquina diretamente sem avaliar referencias em operacoes existentes.
 - Validacao realizada por leitura estatica dos fontes e conferencia das gravacoes no GitHub. Compilacao, abertura da tela e testes de clique ainda dependem do Excel/VBA; o arquivo binario `.xlsm` nao foi atualizado.
 - Arquivos novos: `modAPS_CadastroLivre.bas` e `frmAPS_CadastroLivre.frm`. Arquivos alterados: `modAPS_Base.bas`, `frmAPS_Parametros.frm`.
+
+
+# Ajustes do cadastro flexivel (08/12/2026)
+- Corrigidas as funcoes auxiliares que criam controles dinamicos do formulario (retorno dos objetos e chamadas).
+- A tela agora apresenta listas de produtos e maquinas/etapas cadastrados, com acao para remover o item selecionado.
+- A exclusao pede confirmacao e e bloqueada quando existem parametros vinculados ou quando o item aparece em operacoes existentes.
+- Se nao for possivel verificar a planilha de operacoes, a exclusao e bloqueada por seguranca.
+- Corrigido o retorno do ID ao editar um parametro, evitando que a tela passe a editar outro registro.
+- A verificacao realizada continua sendo estatica nos fontes do GitHub. Compilacao e funcionamento real ainda dependem do Excel Desktop.
