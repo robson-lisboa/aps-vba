@@ -70,7 +70,7 @@ Private Function APS_CadLivreEmUso(ByVal chave As String, ByVal coluna As Long) 
     On Error GoTo Falha
     Set ws = ThisWorkbook.Worksheets(APS_ABA_OPS)
     ultima = ws.UsedRange.Row + ws.UsedRange.Rows.Count - 1
-    If ultima < 2 Then GoTo Fim
+    If ultima < 2 Then Exit Function
     For r = 2 To ultima
         valor = Trim$(CStr(ws.Cells(r, coluna).Value2))
         If Igual(valor, chave) Then
@@ -90,6 +90,7 @@ Public Function APS_CadLivreRemoverProduto(ByVal codigo As String, ByRef msg As 
         If Igual(c(i), codigo) Then Exit For
     Next i
     If i > n Then msg = "Produto nao encontrado.": Exit Function
+    If APS_CadLivreEmUso(codigo, 1) Then msg = "Nao foi possivel validar as referencias ou o produto esta em uso nas operacoes. Exclusao bloqueada.": Exit Function
     pars = APS_CfgLer(K_PAR, "")
     If Len(pars) > 0 Then
         a = Split(pars, ";")
@@ -142,6 +143,7 @@ Public Function APS_CadLivreRemoverMaquina(ByVal nome As String, ByRef msg As St
         If Igual(m(i), nome) Then Exit For
     Next i
     If i > n Then msg = "Maquina nao encontrada.": Exit Function
+    If APS_CadLivreEmUso(nome, 4) Then msg = "Nao foi possivel validar as referencias ou a maquina esta em uso nas operacoes. Exclusao bloqueada.": Exit Function
     pars = APS_CfgLer(K_PAR, "")
     If Len(pars) > 0 Then
         a = Split(pars, ";")
