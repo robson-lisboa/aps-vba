@@ -67,7 +67,7 @@ End Function
 ' Impede excluir cadastros que ja estejam referenciados em operacoes existentes.
 Private Function APS_CadLivreEmUso(ByVal chave As String, ByVal coluna As Long) As Boolean
     Dim ws As Worksheet, ultima As Long, r As Long, valor As String
-    On Error GoTo Fim
+    On Error GoTo Falha
     Set ws = ThisWorkbook.Worksheets(APS_ABA_OPS)
     ultima = ws.UsedRange.Row + ws.UsedRange.Rows.Count - 1
     If ultima < 2 Then GoTo Fim
@@ -78,7 +78,9 @@ Private Function APS_CadLivreEmUso(ByVal chave As String, ByVal coluna As Long) 
             Exit Function
         End If
     Next r
-Fim:
+    Exit Function
+Falha:
+    APS_CadLivreEmUso = True
 End Function
 
 Public Function APS_CadLivreRemoverProduto(ByVal codigo As String, ByRef msg As String) As Boolean
@@ -222,7 +224,7 @@ Public Function APS_CadLivreSalvarParametro(ByVal idReg As Long, ByVal processo 
         s = s & CStr(id(i)) & "|" & Enc(pr(i)) & "|" & Enc(cd(i)) & "|" & Enc(mq(i)) & "|" & Enc(pa(i)) & "|" & Enc(vl(i)) & "|" & Enc(un(i)) & "|" & IIf(ac(i), "1", "0")
     Next i
     APS_CfgGravar K_PAR, s
-    APS_CadLivreSalvarParametro = id(n)
+    APS_CadLivreSalvarParametro = id(i)
 End Function
 
 Public Function APS_CadLivreRemoverParametro(ByVal idReg As Long) As Boolean
