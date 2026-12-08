@@ -1741,7 +1741,7 @@ Private Sub APS_RemapearIdPai(ByVal ws As Worksheet, ByVal antigo As String, ByV
     Next r
 End Sub
 
-Public Sub APS_GarantirIDs()
+Public Function APS_GarantirIDs() As Boolean
     Dim ws As Worksheet, cId As Long, cPro As Long, cCod As Long
     Dim ult As Long, r As Long, i As Long, v As String, vistos As String
     Dim pend() As Long, np As Long
@@ -1749,15 +1749,15 @@ Public Sub APS_GarantirIDs()
     Dim est As Boolean, ocupou As Boolean, escondida As Boolean
     Dim ids() As String
 
-    On Error GoTo Sai
+    On Error GoTo Falha
 
     Set ws = APS_Aba(APS_ABA_OPS)
-    If ws Is Nothing Then Exit Sub
-    If APS_Col(ws, H_INI()) = 0 Then Exit Sub       ' layout antigo: a migracao cuida disso
+    If ws Is Nothing Then GoTo Concluido
+    If APS_Col(ws, H_INI()) = 0 Then GoTo Concluido       ' layout antigo: a migracao cuida disso
 
     cPro = APS_Col(ws, H_PRO())
     cCod = APS_Col(ws, H_COD())
-    If cPro = 0 Or cCod = 0 Then Exit Sub
+    If cPro = 0 Or cCod = 0 Then GoTo Concluido
 
     cId = APS_Col(ws, H_ID())
 
@@ -1785,7 +1785,7 @@ Public Sub APS_GarantirIDs()
     If cId > 0 Then escondida = CBool(ws.Columns(cId).Hidden)
 
     ' caminho rapido: nada a gravar e a coluna ja esta oculta
-    If np = 0 And (cId = 0 Or escondida) Then Exit Sub
+    If np = 0 And (cId = 0 Or escondida) Then GoTo Concluido
 
     est = APS_Liberar(ws)
     APS_Ocupado = APS_Ocupado + 1
