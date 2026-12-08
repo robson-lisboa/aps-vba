@@ -1,0 +1,12 @@
+PACOTE COMPLETO - ULTIMA VERSAO QUE FUNCIONA, SEM SHAREPOINT
+
+Base: COPIA do APS_Puran_TESTE_Fase_H.xlsm (nunca o original; nao use o APS_Puran1).
+Alt+F11. Para CADA arquivo desta pasta: remova o modulo antigo de mesmo nome e importe (Arquivo > Importar):
+ modAPS_Base, modAPS_Cards, modAPS_Calendario, modAPS_Painel, modAPS_Diagnostico, modAPS_Parametros,
+ modAPS_VisaoMensal, modAPS_SAP, modAPS_Motor (Fase H, com a protecao do relogio), clsAPS_VM,
+ frmAPS_Calendario, frmAPS_Operacao, frmAPS_Parametros.
+EstaPastaDeTrabalho.cls: NAO se importa. Se o seu ja for o da Fase H, nao faca nada; ele e igual a este.
+Se existirem modAPS_Central / modAPS_CentralMig na sua copia, remova.
+Depois: Depurar > Compilar VBAProject, feche, reabra e habilite macros.
+Contem: Visao Geral Mensal, botao CADASTROS E PARAMETROS (abaixo de HOJE/CALENDARIO), calendario e Cards.
+Nao compilei no Excel; se der erro, mande o print.
