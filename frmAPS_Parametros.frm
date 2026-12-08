@@ -34,6 +34,7 @@ Private WithEvents cmdCarregar As MSForms.CommandButton
 Private WithEvents cmdSalvar As MSForms.CommandButton
 Private WithEvents cmdDesf As MSForms.CommandButton
 Private WithEvents cmdFechar As MSForms.CommandButton
+Private WithEvents cmdFlex As MSForms.CommandButton
 Private WithEvents tR1 As MSForms.TextBox
 Private WithEvents tR2 As MSForms.TextBox
 Private WithEvents tR3 As MSForms.TextBox
@@ -132,6 +133,8 @@ Private Sub UserForm_Initialize()
     l.ForeColor = RGB(31, 73, 125)
     Set l = Lb("", 12, 30, 616, 1)
     l.BackColor = RGB(190, 200, 215)
+    Set cmdFlex = Bt("cmdFlex", "Cadastro flexivel", 500, 6, 128)
+    cmdFlex.Font.Bold = True
 
     ' ---------- selecao: Area > Maquina/etapa > Produto
     Lb "1. " & ChrW(193) & "rea", 12, 38, 150, 12, True
@@ -787,6 +790,10 @@ Private Sub cmdDesf_Click()
     If mModo = 0 Then Exit Sub
     CarregarSelecao mModo, mLMaq, mLCod
     Msg "Valores recarregados do cadastro salvo.", False
+End Sub
+
+Private Sub cmdFlex_Click()
+    frmAPS_CadastroLivre.Show
 End Sub
 
 Private Sub cmdFechar_Click()
