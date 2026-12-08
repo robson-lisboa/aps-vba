@@ -17,6 +17,10 @@ Private WithEvents txtNomeProd As MSForms.TextBox
 Private WithEvents cmdProd As MSForms.CommandButton
 Private WithEvents txtMaqNova As MSForms.TextBox
 Private WithEvents cmdMaq As MSForms.CommandButton
+Private WithEvents cboProdutos As MSForms.ComboBox
+Private WithEvents cboMaquinas As MSForms.ComboBox
+Private WithEvents cmdRemProd As MSForms.CommandButton
+Private WithEvents cmdRemMaq As MSForms.CommandButton
 Private WithEvents txtProc As MSForms.TextBox
 Private WithEvents txtCodPar As MSForms.TextBox
 Private WithEvents txtMaqPar As MSForms.TextBox
@@ -38,56 +42,66 @@ Private Function AddLabel(ByVal caption As String, ByVal x As Single, ByVal y As
     Set c = Me.Controls.Add("Forms.Label.1")
     c.Caption = caption: c.Left = x: c.Top = y: c.Width = w: c.Height = 16
     c.Font.Size = 8
-    Set Label = c
+    Set AddLabel = c
 End Function
 
 Private Function AddTextBox(ByVal nm As String, ByVal x As Single, ByVal y As Single, ByVal w As Single) As MSForms.TextBox
     Dim c As MSForms.TextBox
     Set c = Me.Controls.Add("Forms.TextBox.1", nm)
     c.Left = x: c.Top = y: c.Width = w: c.Height = 20: c.Font.Size = 9
-    Set TextBox = c
+    Set AddTextBox = c
 End Function
 
 Private Function AddButton(ByVal nm As String, ByVal cap As String, ByVal x As Single, ByVal y As Single, ByVal w As Single) As MSForms.CommandButton
     Dim c As MSForms.CommandButton
     Set c = Me.Controls.Add("Forms.CommandButton.1", nm)
     c.Caption = cap: c.Left = x: c.Top = y: c.Width = w: c.Height = 25: c.Font.Size = 8
-    Set Button = c
+    Set AddButton = c
 End Function
 
 Private Sub UserForm_Initialize()
     Me.Caption = "APS - Cadastro flexivel"
-    Me.Width = 820: Me.Height = 500: Me.StartUpPosition = 1
-    AddLabel "CADASTRAR PRODUTO", 12, 10, 180
-    Label "Codigo", 12, 32, 60: Set txtCod = AddTextBox("txtCod", 12, 48, 100)
-    Label "Nome do produto", 122, 32, 160: Set txtNomeProd = TextBox("txtNomeProd", 122, 48, 190)
-    Set cmdProd = AddButton("cmdProd", "Adicionar produto", 320, 46, 110)
-    Label "NOVA MAQUINA / ETAPA", 450, 10, 180
-    Label "Nome", 450, 32, 60: Set txtMaqNova = TextBox("txtMaqNova", 450, 48, 180)
-    Set cmdMaq = Button("cmdMaq", "Adicionar maquina", 640, 46, 115)
+    Me.Width = 820: Me.Height = 520: Me.StartUpPosition = 1
 
-    Label "PARAMETRO POR PROCESSO + PRODUTO + MAQUINA", 12, 88, 400
-    Label "Processo", 12, 112, 70: Set txtProc = TextBox("txtProc", 12, 128, 145)
-    Label "Codigo do produto", 165, 112, 110: Set txtCodPar = TextBox("txtCodPar", 165, 128, 110)
-    Label "Maquina / etapa", 283, 112, 100: Set txtMaqPar = TextBox("txtMaqPar", 283, 128, 140)
-    Label "Nome do parametro", 431, 112, 120: Set txtPar = TextBox("txtPar", 431, 128, 150)
-    Label "Valor", 589, 112, 50: Set txtValor = TextBox("txtValor", 589, 128, 80)
-    Label "Unidade", 677, 112, 55: Set txtUn = TextBox("txtUn", 677, 128, 75)
-    Label "Situacao", 12, 157, 60
+    AddLabel "CADASTRO DE PRODUTOS", 12, 10, 180
+    AddLabel "Codigo", 12, 32, 60: Set txtCod = AddTextBox("txtCod", 12, 48, 100)
+    AddLabel "Nome do produto", 122, 32, 160: Set txtNomeProd = AddTextBox("txtNomeProd", 122, 48, 190)
+    Set cmdProd = AddButton("cmdProd", "Adicionar", 320, 46, 85)
+    Set cboProdutos = Me.Controls.Add("Forms.ComboBox.1", "cboProdutos")
+    cboProdutos.Left = 12: cboProdutos.Top = 73: cboProdutos.Width = 300: cboProdutos.Height = 20: cboProdutos.Style = 2
+    Set cmdRemProd = AddButton("cmdRemProd", "Remover produto selecionado", 320, 71, 175)
+
+    AddLabel "CADASTRO DE MAQUINAS / ETAPAS", 450, 10, 220
+    AddLabel "Nome", 450, 32, 60: Set txtMaqNova = AddTextBox("txtMaqNova", 450, 48, 180)
+    Set cmdMaq = AddButton("cmdMaq", "Adicionar", 640, 46, 85)
+    Set cboMaquinas = Me.Controls.Add("Forms.ComboBox.1", "cboMaquinas")
+    cboMaquinas.Left = 450: cboMaquinas.Top = 73: cboMaquinas.Width = 180: cboMaquinas.Height = 20: cboMaquinas.Style = 2
+    Set cmdRemMaq = AddButton("cmdRemMaq", "Remover", 640, 71, 85)
+
+    AddLabel "PARAMETRO POR PROCESSO + PRODUTO + MAQUINA", 12, 105, 400
+    AddLabel "Processo", 12, 129, 70: Set txtProc = AddTextBox("txtProc", 12, 145, 145)
+    AddLabel "Codigo do produto", 165, 129, 110: Set txtCodPar = AddTextBox("txtCodPar", 165, 145, 110)
+    AddLabel "Maquina / etapa", 283, 129, 100: Set txtMaqPar = AddTextBox("txtMaqPar", 283, 145, 140)
+    AddLabel "Nome do parametro", 431, 129, 120: Set txtPar = AddTextBox("txtPar", 431, 145, 150)
+    AddLabel "Valor", 589, 129, 50: Set txtValor = AddTextBox("txtValor", 589, 145, 80)
+    AddLabel "Unidade", 677, 129, 55: Set txtUn = AddTextBox("txtUn", 677, 145, 75)
+    AddLabel "Situacao", 12, 174, 60
     Set cboAtivo = Me.Controls.Add("Forms.ComboBox.1", "cboAtivo")
-    cboAtivo.Left = 12: cboAtivo.Top = 174: cboAtivo.Width = 100: cboAtivo.Height = 20: cboAtivo.Style = 2
+    cboAtivo.Left = 12: cboAtivo.Top = 191: cboAtivo.Width = 100: cboAtivo.Height = 20: cboAtivo.Style = 2
     cboAtivo.AddItem "Ativo": cboAtivo.AddItem "Inativo": cboAtivo.ListIndex = 0
-    Set cmdSalvar = Button("cmdSalvar", "Salvar parametro", 125, 171, 115)
-    Set cmdNovo = Button("cmdNovo", "Limpar / Novo", 247, 171, 100)
-    Set cmdExcluir = Button("cmdExcluir", "Excluir selecionado", 354, 171, 120)
-    Set cmdAtualizar = Button("cmdAtualizar", "Atualizar lista", 481, 171, 100)
-    Label "REGISTROS CADASTRADOS (selecione um item para editar ou excluir)", 12, 210, 500
+    Set cmdSalvar = AddButton("cmdSalvar", "Salvar parametro", 125, 188, 115)
+    Set cmdNovo = AddButton("cmdNovo", "Limpar / Novo", 247, 188, 100)
+    Set cmdExcluir = AddButton("cmdExcluir", "Excluir parametro", 354, 188, 120)
+    Set cmdAtualizar = AddButton("cmdAtualizar", "Atualizar listas", 481, 188, 100)
+
+    AddLabel "PARAMETROS CADASTRADOS (selecione um item para editar ou excluir)", 12, 225, 500
     Set lst = Me.Controls.Add("Forms.ListBox.1", "lst")
-    lst.Left = 12: lst.Top = 230: lst.Width = 745: lst.Height = 165
+    lst.Left = 12: lst.Top = 245: lst.Width = 745: lst.Height = 165
     lst.ColumnCount = 7: lst.ColumnWidths = "0 pt;90 pt;90 pt;115 pt;140 pt;90 pt;70 pt"
-    Set lblMsg = AddLabel("", 12, 405, 745): lblMsg.Height = 30: lblMsg.WordWrap = True
-    Set cmdFechar = Button("cmdFechar", "Fechar", 667, 438, 90)
+    Set lblMsg = AddLabel("", 12, 415, 745): lblMsg.Height = 30: lblMsg.WordWrap = True
+    Set cmdFechar = AddButton("cmdFechar", "Fechar", 667, 452, 90)
     AtualizarLista
+    AtualizarCadastros
 End Sub
 
 Private Sub Aviso(ByVal s As String, Optional ByVal erro As Boolean = False)
@@ -100,7 +114,7 @@ Private Sub cmdProd_Click()
     If APS_CadLivreSalvarProduto(txtCod.Text, txtNomeProd.Text, msg) Then
         txtCodPar.Text = Trim$(txtCod.Text)
         txtCod.Text = "": txtNomeProd.Text = ""
-        Aviso "Produto cadastrado e disponivel na lista do APS."
+        AtualizarCadastros\n        Aviso "Produto cadastrado e disponivel na lista do APS."
     Else
         Aviso msg, True
     End If
@@ -110,10 +124,53 @@ Private Sub cmdMaq_Click()
     Dim msg As String
     If APS_CadLivreSalvarMaquina(txtMaqNova.Text, msg) Then
         txtMaqPar.Text = Trim$(txtMaqNova.Text): txtMaqNova.Text = ""
-        Aviso "Maquina cadastrada e disponivel na lista do APS."
+        AtualizarCadastros\n        Aviso "Maquina cadastrada e disponivel na lista do APS."
     Else
         Aviso msg, True
     End If
+End Sub
+
+Private Sub cmdRemProd_Click()
+    Dim codigo As String, msg As String
+    codigo = Trim$(cboProdutos.Value)
+    If Len(codigo) = 0 Then Aviso "Selecione um produto cadastrado.", True: Exit Sub
+    If MsgBox("Remover o produto " & codigo & "?", vbYesNo + vbQuestion + vbDefaultButton2, "APS") <> vbYes Then Exit Sub
+    If APS_CadLivreRemoverProduto(codigo, msg) Then
+        txtCodPar.Text = ""
+        AtualizarCadastros
+        Aviso "Produto removido do cadastro flexivel."
+    Else
+        Aviso msg, True
+    End If
+End Sub
+
+Private Sub cmdRemMaq_Click()
+    Dim maquina As String, msg As String
+    maquina = Trim$(cboMaquinas.Value)
+    If Len(maquina) = 0 Then Aviso "Selecione uma maquina/etapa cadastrada.", True: Exit Sub
+    If MsgBox("Remover a maquina/etapa " & maquina & "?", vbYesNo + vbQuestion + vbDefaultButton2, "APS") <> vbYes Then Exit Sub
+    If APS_CadLivreRemoverMaquina(maquina, msg) Then
+        txtMaqPar.Text = ""
+        AtualizarCadastros
+        Aviso "Maquina/etapa removida do cadastro flexivel."
+    Else
+        Aviso msg, True
+    End If
+End Sub
+
+Private Sub AtualizarCadastros()
+    Dim c() As String, n() As String, m() As String, i As Long, qtd As Long
+    cboProdutos.Clear
+    qtd = APS_CadLivreProdutos(c, n)
+    For i = 1 To qtd
+        cboProdutos.AddItem c(i)
+        cboProdutos.List(cboProdutos.ListCount - 1, 0) = c(i)
+    Next i
+    cboMaquinas.Clear
+    qtd = APS_CadLivreMaquinas(m)
+    For i = 1 To qtd
+        cboMaquinas.AddItem m(i)
+    Next i
 End Sub
 
 Private Sub cmdSalvar_Click()
