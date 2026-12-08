@@ -646,26 +646,33 @@ End Function
 Public Function APS_Produtos(ByRef cods() As String, ByRef nomes() As String, _
                              ByRef lotes() As Double, ByRef vels() As Double) As Long
     Dim t As Variant, i As Long, p() As String, n As Long
+    Dim cc() As String, nn() As String, nc As Long, j As Long, existe As Boolean
 
     t = TabProdutos()
     n = UBound(t) + 1
-
-    ReDim cods(1 To n)
-    ReDim nomes(1 To n)
-    ReDim lotes(1 To n)
-    ReDim vels(1 To n)
-
+    ReDim cods(1 To n + 1): ReDim nomes(1 To n + 1)
+    ReDim lotes(1 To n + 1): ReDim vels(1 To n + 1)
     For i = 0 To UBound(t)
         p = Split(CStr(t(i)), "|")
-
-        cods(i + 1) = p(0)
-        nomes(i + 1) = p(1)
-        lotes(i + 1) = Val(p(2))
-        vels(i + 1) = Val(p(3))
+        cods(i + 1) = p(0): nomes(i + 1) = p(1)
+        lotes(i + 1) = Val(p(2)): vels(i + 1) = Val(p(3))
     Next i
 
+    nc = APS_CadLivreProdutos(cc, nn)
+    For i = 1 To nc
+        existe = False
+        For j = 1 To n
+            If StrComp(cods(j), cc(i), vbTextCompare) = 0 Then existe = True: Exit For
+        Next j
+        If Not existe Then
+            n = n + 1
+            ReDim Preserve cods(1 To n): ReDim Preserve nomes(1 To n)
+            ReDim Preserve lotes(1 To n): ReDim Preserve vels(1 To n)
+            cods(n) = cc(i): nomes(n) = nn(i): lotes(n) = 0: vels(n) = 0
+        End If
+    Next i
     APS_Produtos = n
-End Function
+End Functionn
 
 Public Function APS_IndiceProduto(ByVal codigo As String) As Long
     Dim c() As String, n() As String, l() As Double, v() As Double
@@ -739,17 +746,24 @@ End Function
 ' Maquinas
 '----------------------------------------------------------
 Public Function APS_Maquinas(ByRef m() As String) As Long
+    Dim base As Variant, i As Long, n As Long, extras() As String, ne As Long, j As Long, existe As Boolean
+    base = Array("Sala de Mistura", "FETTE 2090", "FETTE 2", "Mediseal", "Blisterflex", "Granula" & ChrW(231) & ChrW(227) & "o")
     ReDim m(1 To 6)
-
-    m(1) = "Sala de Mistura"
-    m(2) = "FETTE 2090"
-    m(3) = "FETTE 2"
-    m(4) = "Mediseal"
-    m(5) = "Blisterflex"
-    m(6) = "Granula" & ChrW(231) & ChrW(227) & "o"
-
-    APS_Maquinas = 6
-End Function
+    For i = 0 To 5
+        n = n + 1: m(n) = CStr(base(i))
+    Next i
+    ne = APS_CadLivreMaquinas(extras)
+    For i = 1 To ne
+        existe = False
+        For j = 1 To n
+            If StrComp(m(j), extras(i), vbTextCompare) = 0 Then existe = True: Exit For
+        Next j
+        If Not existe Then
+            n = n + 1: ReDim Preserve m(1 To n): m(n) = extras(i)
+        End If
+    Next i
+    APS_Maquinas = n
+End Functionn
 
 Public Function APS_EhMediseal(ByVal maq As String) As Boolean
     APS_EhMediseal = APS_Ig(maq, "Mediseal")
