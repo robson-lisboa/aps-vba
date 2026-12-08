@@ -33,7 +33,7 @@ Private WithEvents lst As MSForms.ListBox
 Private lblMsg As MSForms.Label
 Private mID As Long
 
-Private Function Label(ByVal caption As String, ByVal x As Single, ByVal y As Single, ByVal w As Single) As MSForms.Label
+Private Function AddLabel(ByVal caption As String, ByVal x As Single, ByVal y As Single, ByVal w As Single) As MSForms.Label
     Dim c As MSForms.Label
     Set c = Me.Controls.Add("Forms.Label.1")
     c.Caption = caption: c.Left = x: c.Top = y: c.Width = w: c.Height = 16
@@ -41,14 +41,14 @@ Private Function Label(ByVal caption As String, ByVal x As Single, ByVal y As Si
     Set Label = c
 End Function
 
-Private Function TextBox(ByVal nm As String, ByVal x As Single, ByVal y As Single, ByVal w As Single) As MSForms.TextBox
+Private Function AddTextBox(ByVal nm As String, ByVal x As Single, ByVal y As Single, ByVal w As Single) As MSForms.TextBox
     Dim c As MSForms.TextBox
     Set c = Me.Controls.Add("Forms.TextBox.1", nm)
     c.Left = x: c.Top = y: c.Width = w: c.Height = 20: c.Font.Size = 9
     Set TextBox = c
 End Function
 
-Private Function Button(ByVal nm As String, ByVal cap As String, ByVal x As Single, ByVal y As Single, ByVal w As Single) As MSForms.CommandButton
+Private Function AddButton(ByVal nm As String, ByVal cap As String, ByVal x As Single, ByVal y As Single, ByVal w As Single) As MSForms.CommandButton
     Dim c As MSForms.CommandButton
     Set c = Me.Controls.Add("Forms.CommandButton.1", nm)
     c.Caption = cap: c.Left = x: c.Top = y: c.Width = w: c.Height = 25: c.Font.Size = 8
@@ -58,10 +58,10 @@ End Function
 Private Sub UserForm_Initialize()
     Me.Caption = "APS - Cadastro flexivel"
     Me.Width = 820: Me.Height = 500: Me.StartUpPosition = 1
-    Label "CADASTRAR PRODUTO", 12, 10, 180
-    Label "Codigo", 12, 32, 60: Set txtCod = TextBox("txtCod", 12, 48, 100)
+    AddLabel "CADASTRAR PRODUTO", 12, 10, 180
+    Label "Codigo", 12, 32, 60: Set txtCod = AddTextBox("txtCod", 12, 48, 100)
     Label "Nome do produto", 122, 32, 160: Set txtNomeProd = TextBox("txtNomeProd", 122, 48, 190)
-    Set cmdProd = Button("cmdProd", "Adicionar produto", 320, 46, 110)
+    Set cmdProd = AddButton("cmdProd", "Adicionar produto", 320, 46, 110)
     Label "NOVA MAQUINA / ETAPA", 450, 10, 180
     Label "Nome", 450, 32, 60: Set txtMaqNova = TextBox("txtMaqNova", 450, 48, 180)
     Set cmdMaq = Button("cmdMaq", "Adicionar maquina", 640, 46, 115)
@@ -85,7 +85,7 @@ Private Sub UserForm_Initialize()
     Set lst = Me.Controls.Add("Forms.ListBox.1", "lst")
     lst.Left = 12: lst.Top = 230: lst.Width = 745: lst.Height = 165
     lst.ColumnCount = 7: lst.ColumnWidths = "0 pt;90 pt;90 pt;115 pt;140 pt;90 pt;70 pt"
-    Set lblMsg = Label("", 12, 405, 745): lblMsg.Height = 30: lblMsg.WordWrap = True
+    Set lblMsg = AddLabel("", 12, 405, 745): lblMsg.Height = 30: lblMsg.WordWrap = True
     Set cmdFechar = Button("cmdFechar", "Fechar", 667, 438, 90)
     AtualizarLista
 End Sub
