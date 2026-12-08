@@ -1831,12 +1831,19 @@ Public Function APS_GarantirIDs() As Boolean
 
     ws.Columns(cId).Hidden = True                        ' coluna tecnica
 
-Sai:
+Concluido:
+    APS_GarantirIDs = True
+    GoTo Limpeza
+
+Falha:
+    APS_GarantirIDs = False
+    Application.StatusBar = "APS: nao foi possivel garantir os IDs das operacoes: " & Err.Description
+
+Limpeza:
     On Error Resume Next
     If ocupou Then APS_Ocupado = APS_Ocupado - 1
     If est Then APS_Reproteger ws, est
-End Sub
-
+End Function
 ' Limpa uma linha de dados (A:J e o ID da coluna K). A linha nao e excluida fisicamente.
 Public Sub APS_LimparLinha(ByVal ws As Worksheet, ByVal linha As Long)
     Dim cId As Long, cOeeL As Long, cVelL As Long
