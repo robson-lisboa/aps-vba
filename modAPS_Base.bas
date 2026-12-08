@@ -672,7 +672,7 @@ Public Function APS_Produtos(ByRef cods() As String, ByRef nomes() As String, _
         End If
     Next i
     APS_Produtos = n
-End Functionn
+End Function
 
 Public Function APS_IndiceProduto(ByVal codigo As String) As Long
     Dim c() As String, n() As String, l() As Double, v() As Double
