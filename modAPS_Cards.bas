@@ -774,7 +774,7 @@ Public Sub APS_Atualizar(Optional ByVal silencioso As Boolean = False)
     APS_GarantirColunaOP      ' coluna OP logo depois de Produto (so insere se ainda nao existir)
     APS_GarantirColunaSetup   ' coluna Setup logo depois de Duracao (so insere se ainda nao existir)
     APS_GarantirColunaAtraso  ' coluna Atraso logo depois de Setup (so insere se ainda nao existir)
-    APS_GarantirIDs
+    If Not APS_GarantirIDs() Then Exit Sub
     APS_MigrarSetupsParaColuna   ' recolhe linhas de Setup antigas para a coluna Setup (sem linha propria)
     n = APS_LerOps(ops)
     If n < 0 Then Exit Sub
