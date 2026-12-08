@@ -7,3 +7,7 @@ NAO testado no Excel: compilacao, posicao/aparencia final, clique, comportamento
 
 # Correcao posterior (21/10)
 modAPS_Motor REMOVIDO do pacote: comparando por procedimento (sem diferenca de maiuscula/minuscula), o Motor do seu Fase H so difere do do pacote em `APS_AgendarTick` e a versao do Fase H e a MAIS NOVA (cancelamento seguro do agendamento, `mProxCancelado`). Instalar o Motor do pacote seria uma regressao. Mantenha o seu Motor.
+
+
+# Remocao da integracao SAP
+A integracao SAP foi retirada do escopo do APS nesta branch. O modulo `modAPS_SAP.bas` foi removido do pacote e a inicializacao automatica da aba SAP foi retirada de `APS_AoAbrir`. O motor de planejamento, calendario, operacoes, cards e visao mensal foram preservados. ATENCAO: o arquivo binario `APS_PURAN_Planejamento1.xlsm` ainda precisa ser atualizado/recompilado no Excel para que a remocao tambem exista dentro do projeto VBA incorporado na planilha. Nao substituir a planilha original antes dessa validacao.
