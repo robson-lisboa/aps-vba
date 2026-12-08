@@ -112,3 +112,18 @@ Não é seguro simplesmente envolver as gravações atuais em `On Error Resume N
 A rotina de IDs também precisa ser transformada em operação verificável: o chamador deve receber sucesso/falha e não pode continuar a salvar uma OP quando a migração não tiver sido concluída.
 
 **Decisão técnica:** a correção não deve ser feita por substituição apressada dos procedimentos existentes. Primeiro é necessário mapear como `APS_GravarOp` escolhe a linha de uma OP nova, como `APS_GravarHorario` trata cada coluna e como as rotinas de backup/restauração interagem com proteção de planilha e eventos do Excel. Só então implementar e revisar a transação em ambos os caminhos.
+
+
+### Mapa de chamadas da rotina de IDs
+
+A busca em todos os módulos e formulários do pacote encontrou chamadas diretas a `APS_GarantirIDs` em:
+
+- `APS_LerOps` (`modAPS_Base.bas`): precisa interromper a leitura e devolver erro se a garantia dos IDs falhar.
+- `APS_SalvarOperacao` (`modAPS_Base.bas`): não pode iniciar o salvamento se a garantia dos IDs falhar.
+- `APS_AtualizarCards` (`modAPS_Cards.bas`): precisa informar a falha e evitar continuar a renderização com identidade incompleta.
+
+A rotina também é chamada indiretamente por `APS_SalvarOperacaoComSetup` via `APS_SalvarOperacao` e pelo formulário `frmAPS_Operacao`. A mudança de `Sub` para função booleana deve atualizar todos esses pontos juntos e ser seguida por busca global de referências, para não deixar chamada antiga ignorando o retorno.
+
+### Atenção ao backup reutilizável
+
+`APS_BackupLinha` guarda `Value2` e `NumberFormat` de cada célula até a última coluna usada no cabeçalho. Isso é suficiente apenas se as linhas afetadas forem registros de valores e se nenhum conteúdo de fórmula, comentário, validação, hiperlink ou formatação diferente de formato numérico precisar ser preservado. Antes de reaproveitar essa rotina para transações de OP, conferir a estrutura real da aba `02_Operacoes` e ampliar o backup se houver outros tipos de conteúdo relevantes.
