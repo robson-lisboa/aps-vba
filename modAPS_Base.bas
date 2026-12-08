@@ -763,7 +763,7 @@ Public Function APS_Maquinas(ByRef m() As String) As Long
         End If
     Next i
     APS_Maquinas = n
-End Functionn
+End Function
 
 Public Function APS_EhMediseal(ByVal maq As String) As Boolean
     APS_EhMediseal = APS_Ig(maq, "Mediseal")
