@@ -188,7 +188,7 @@ Public Function APS_CadLivreSalvarParametro(ByVal idReg As Long, ByVal processo 
     ByVal maquina As String, ByVal parametro As String, ByVal valor As String, ByVal unidade As String, _
     ByVal ativo As Boolean, ByRef msg As String) As Long
     Dim id() As Long, pr() As String, cd() As String, mq() As String, pa() As String, vl() As String, un() As String, ac() As Boolean
-    Dim n As Long, i As Long, mx As Long, s As String
+    Dim n As Long, i As Long, mx As Long, s As String, idSalvo As Long
     Dim ms() As String, nmq As Long, j As Long, achouMaq As Boolean
     processo = Trim$(processo): codigo = Trim$(codigo): maquina = Trim$(maquina)
     parametro = Trim$(parametro): valor = Trim$(valor): unidade = Trim$(unidade)
@@ -221,12 +221,13 @@ Public Function APS_CadLivreSalvarParametro(ByVal idReg As Long, ByVal processo 
         i = n: id(i) = mx + 1
     End If
     pr(i) = processo: cd(i) = codigo: mq(i) = maquina: pa(i) = parametro: vl(i) = valor: un(i) = unidade: ac(i) = ativo
+    idSalvo = id(i)
     For i = 1 To n
         If Len(s) > 0 Then s = s & ";"
         s = s & CStr(id(i)) & "|" & Enc(pr(i)) & "|" & Enc(cd(i)) & "|" & Enc(mq(i)) & "|" & Enc(pa(i)) & "|" & Enc(vl(i)) & "|" & Enc(un(i)) & "|" & IIf(ac(i), "1", "0")
     Next i
     APS_CfgGravar K_PAR, s
-    APS_CadLivreSalvarParametro = id(i)
+    APS_CadLivreSalvarParametro = idSalvo
 End Function
 
 Public Function APS_CadLivreRemoverParametro(ByVal idReg As Long) As Boolean
