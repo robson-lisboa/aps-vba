@@ -15,3 +15,11 @@ modAPS_Motor REMOVIDO do pacote: comparando por procedimento (sem diferenca de m
 - Atualizado LEIA-ME.txt para nao orientar a importacao do modulo SAP.
 - A branch principal main permanece intacta.
 - IMPORTANTE: o arquivo binario APS_PURAN_Planejamento1.xlsm ainda nao foi alterado. Portanto, o projeto VBA dentro da planilha pode continuar contendo o modulo antigo; para concluir a remocao dentro do Excel, sera necessario importar a versao atualizada de modAPS_Base.bas e remover modAPS_SAP no Editor VBA. A planilha ainda precisa ser compilada e testada no Excel.
+
+
+# Protecao de integridade dos IDs (08/12/2026)
+- APS_GarantirIDs agora retorna Boolean: True quando conclui (ou quando nao ha layout atual para migrar) e False quando ocorre erro.
+- A falha deixa uma mensagem na barra de status do Excel, em vez de ser descartada silenciosamente.
+- APS_LerOps, APS_SalvarOperacao e a atualizacao de Cards interrompem o processamento se a garantia dos IDs falhar.
+- Nao foram alteradas as regras de identificacao, a numeracao existente ou o motor de encaixe.
+- Validacao estatica dos pontos de chamada realizada; compilacao e teste funcional no Excel ainda pendentes.
