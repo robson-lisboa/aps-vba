@@ -1755,6 +1755,7 @@ Public Function APS_GarantirIDs() As Boolean
     Dim est As Boolean, ocupou As Boolean, escondida As Boolean
     Dim ids() As String, valoresId() As Variant, formatosId() As Variant, valoresObs() As Variant
     Dim proxAnt As String, erroTexto As String, rollbackOk As Boolean
+    Dim backupIdOk As Boolean, backupObsOk As Boolean, cfgBackupOk As Boolean
 
     On Error GoTo Falha
 
@@ -1816,14 +1817,17 @@ Public Function APS_GarantirIDs() As Boolean
             valoresId(r) = ws.Cells(r, cId).Value2
             formatosId(r) = ws.Cells(r, cId).NumberFormat
         Next r
+        backupIdOk = True
     End If
     If cObs > 0 And ultObs >= 2 Then
         ReDim valoresObs(2 To ultObs)
         For r = 2 To ultObs
             valoresObs(r) = ws.Cells(r, cObs).Value2
         Next r
+        backupObsOk = True
     End If
     proxAnt = APS_CfgLer("PROXID", "")
+    cfgBackupOk = True
 
     primeira = (Len(proxAnt) = 0)
     prox = IdBase()
@@ -1865,7 +1869,7 @@ Falha:
     erroTexto = Err.Description
     rollbackOk = True
     On Error Resume Next
-    If Not ws Is Nothing And cId > 0 And ultBk >= 2 Then
+    If Not ws Is Nothing And cId > 0 And ultBk >= 2 And backupIdOk Then
         For r = 2 To ultBk
             Err.Clear
             ws.Cells(r, cId).Value2 = valoresId(r)
@@ -1875,16 +1879,21 @@ Falha:
             If Err.Number <> 0 Then rollbackOk = False
         Next r
     End If
-    If Not ws Is Nothing And cObs > 0 And ultObs >= 2 Then
+    If Not ws Is Nothing And cObs > 0 And ultObs >= 2 And backupObsOk Then
         For r = 2 To ultObs
             Err.Clear
             ws.Cells(r, cObs).Value2 = valoresObs(r)
             If Err.Number <> 0 Then rollbackOk = False
         Next r
     End If
-    If Len(proxAnt) > 0 Or Err.Number = 0 Then
+    If cfgBackupOk Then
         Err.Clear
         APS_CfgGravar "PROXID", proxAnt
+        If Err.Number <> 0 Then rollbackOk = False
+    End If
+    If Not ws Is Nothing And cId > 0 Then
+        Err.Clear
+        ws.Columns(cId).Hidden = escondida
         If Err.Number <> 0 Then rollbackOk = False
     End If
     APS_GarantirIDs = False
