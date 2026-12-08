@@ -930,7 +930,7 @@ End Function
 '
 ' O que resta, e que EXISTE evidencia solida para reconstruir, e a
 ' MANUTENCAO de um vinculo que ja existe: se a producao teve seu ini
-' alterado (por edicao manual, SAP, ou pelo proprio Stage 3 rodando para
+' alterado (por edicao manual, ou pelo proprio Stage 3 rodando para
 ' OUTRA maquina) sem que o Setup/Limpeza ja vinculado a ela tenha sido
 ' atualizado junto, o par fica com o "fim" do Setup diferente do "ini" da
 ' producao - quebrando a regra "Setup.fim = Producao.ini" que o proprio
@@ -2290,7 +2290,7 @@ End Sub
 ' MES DE PLANEJAMENTO = celula 1_Planejamento!A1 (data real; exibe "Mes: setembro/2026").
 ' Vazia/texto = sem definicao = sem limite mensal.
 ' Devolve o inicio do mes (inclusive) e o dia 1 do mes seguinte (exclusivo).
-' O botao Organizar Automaticamente (aba SAP) deve chamar esta mesma funcao / APS_Encaixar.
+' O encaixe automatico deve chamar esta mesma funcao / APS_Encaixar.
 '----------------------------------------------------------
 Public Function APS_LimiteMes(ByRef mesIni As Double, ByRef mesFim As Double) As Boolean
     Dim ws As Worksheet, v As Variant, d As Date
@@ -3116,10 +3116,6 @@ Public Sub APS_AoAbrir()
     On Error Resume Next
     APS_PrepararMes
     If Err.Number <> 0 Then falhas = falhas & "- Preparar mes: " & Err.Description & vbCrLf: Err.Clear
-
-    ' aba SAP (so cria se ainda nao existir)
-    APS_GarantirAbaSAP
-    If Err.Number <> 0 Then falhas = falhas & "- Aba SAP: " & Err.Description & vbCrLf: Err.Clear
 
     ' cabecalho azul, dados normais (limpa azul copiado para linhas de dados)
     APS_CorrigirFormatoDados
