@@ -23,3 +23,16 @@ modAPS_Motor REMOVIDO do pacote: comparando por procedimento (sem diferenca de m
 - APS_LerOps, APS_SalvarOperacao e a atualizacao de Cards interrompem o processamento se a garantia dos IDs falhar.
 - Nao foram alteradas as regras de identificacao, a numeracao existente ou o motor de encaixe.
 - Validacao estatica dos pontos de chamada realizada; compilacao e teste funcional no Excel ainda pendentes.
+
+
+# Cadastro flexivel de produtos, maquinas e parametros (08/12/2026)
+- Criado o modulo `modAPS_CadastroLivre.bas`, com armazenamento persistente no proprio arquivo Excel por nomes definidos ocultos.
+- Criada a tela `frmAPS_CadastroLivre.frm`, acessada pelo botao **Cadastro flexivel** dentro da tela atual de Cadastros e Parametros.
+- Permite cadastrar produtos novos (codigo e nome), maquinas/etapas novas e parametros livres vinculados a processo + produto + maquina.
+- Cada parametro guarda nome, valor, unidade e situacao Ativo/Inativo. A lista permite selecionar, editar e excluir parametros.
+- Produtos e maquinas criados pelo usuario passam a integrar as listas gerais do APS; produtos novos entram sem lote/velocidade presumidos (valores zero).
+- O cadastro flexivel e independente dos parametros legados e nao altera operacoes ja gravadas.
+- Importante: os parametros livres sao armazenados e consultaveis no cadastro, mas ainda nao alimentam automaticamente os calculos de duracao/encaixe. Para isso, cada tipo de parametro precisara ser associado a uma regra de calculo validada. O motor de encaixe foi preservado.
+- Remocao de produto/maquina existe no modulo com bloqueio quando ha parametros vinculados, mas a tela inicial oferece exclusao de parametros; nao apagar produto/maquina diretamente sem avaliar referencias em operacoes existentes.
+- Validacao realizada por leitura estatica dos fontes e conferencia das gravacoes no GitHub. Compilacao, abertura da tela e testes de clique ainda dependem do Excel/VBA; o arquivo binario `.xlsm` nao foi atualizado.
+- Arquivos novos: `modAPS_CadastroLivre.bas` e `frmAPS_CadastroLivre.frm`. Arquivos alterados: `modAPS_Base.bas`, `frmAPS_Parametros.frm`.
