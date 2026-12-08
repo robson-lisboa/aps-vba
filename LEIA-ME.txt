@@ -11,4 +11,4 @@ Depois: Depurar > Compilar VBAProject, feche, reabra e habilite macros.
 Contem: Visao Geral Mensal, botao CADASTROS E PARAMETROS (abaixo de HOJE/CALENDARIO), calendario e Cards.
 Nao compilei no Excel; se der erro, mande o print.
 
-Cadastro flexivel: na tela CADASTROS E PARAMETROS, clique em Cadastro flexivel para incluir produtos, maquinas/etapas e parametros por processo + produto + maquina. Os parametros livres ficam armazenados no arquivo; nao alimentam calculos automaticamente nesta etapa.
+Cadastro flexivel: na tela CADASTROS E PARAMETROS, clique em Cadastro flexivel para incluir produtos, maquinas/etapas e parametros por processo + produto + maquina. As listas permitem localizar e remover produtos/maquinas cadastrados; a exclusao pede confirmacao e e bloqueada se houver parametros vinculados ou uso em operacoes existentes. Os parametros livres ficam armazenados no arquivo; nao alimentam calculos automaticamente nesta etapa.
