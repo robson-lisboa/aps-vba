@@ -1648,13 +1648,15 @@ End Function
 Public Sub APS_PadronizarColunaQuantidade()
     Dim ws As Worksheet, est As Boolean
     Dim cComp As Long, cCaixas As Long, ult As Long, r As Long
-    Dim v As Variant
+    Dim v As Variant, trav As Boolean
 
     On Error GoTo Fim
     Set ws = APS_Aba(APS_ABA_OPS)
     If ws Is Nothing Then Exit Sub
 
     est = APS_Liberar(ws)
+    APS_Ocupado = APS_Ocupado + 1
+    trav = True
     cComp = APS_ColQComp(ws, True)
     cCaixas = APS_Col(ws, H_QTD())
 
@@ -1679,6 +1681,7 @@ Public Sub APS_PadronizarColunaQuantidade()
 
 Fim:
     On Error Resume Next
+    If trav Then APS_Ocupado = APS_Ocupado - 1
     If est Then APS_Reproteger ws, est
 End Sub
 
