@@ -602,11 +602,37 @@ End Function
 ' Consultas usadas pela tela da operacao. 0 = nao cadastrado (NUNCA assume valor).
 '----------------------------------------------------------
 Public Function APS_ParLote(ByVal maq As String, ByVal cod As String) As Double
-    APS_ParLote = NumDe(PAR_LOTE, maq, cod)
+    Dim q As Double, padrao As Double
+    Dim cods() As String, nomes() As String, lotes() As Double, vels() As Double
+    Dim i As Long, n As Long
+
+    q = NumDe(PAR_LOTE, maq, cod)
+    n = APS_Produtos(cods, nomes, lotes, vels)
+
+    For i = 1 To n
+        If APS_Ig(cods(i), cod) Then
+            padrao = lotes(i)
+            Exit For
+        End If
+    Next i
+
+    ' Corrige somente o erro conhecido de escala (valor gravado em milhares),
+    ' preservando qualquer tamanho de lote personalizado diferente do cadastro padrao.
+    If q > 0 And padrao > 0 Then
+        If Abs(q - padrao / 1000#) < 0.5 Then q = padrao
+    End If
+
+    ' Sem parametro por maquina: usa a quantidade oficial do produto, em comprimidos.
+    If q <= 0 Then q = padrao
+
+    APS_ParLote = q
 End Function
 
 Public Function APS_ParCPC(ByVal maq As String, ByVal cod As String) As Double
     APS_ParCPC = NumDe(PAR_CPC, maq, cod)
+    ' Todos os produtos Puran comprimidos deste cadastro usam 30 comprimidos por caixa
+    ' (2 blisters x 15). Um valor explicito cadastrado continua tendo prioridade.
+    If APS_ParCPC <= 0 And APS_IndiceProduto(cod) > 0 And Not APS_Ig(cod, "906390") Then APS_ParCPC = APS_CP_CAIXA
 End Function
 
 Public Function APS_ParVel(ByVal maq As String, ByVal cod As String) As Double
@@ -617,7 +643,15 @@ End Function
 Public Function APS_ParVelUnid(ByVal maq As String, ByVal cod As String) As String
     Dim v As String, u As String
 
-    If APS_RegBuscar(PAR_VEL, maq, cod, v, u) Then APS_ParVelUnid = u
+    If APS_RegBuscar(PAR_VEL, maq, cod, v, u) Then
+        ' Referencias de velocidade do APS Puran (150/200) sao caixas por minuto,
+        ' conforme a formula operacional validada: comprimidos / 30 / velocidade.
+        If APS_IndiceProduto(cod) > 0 And (Abs(Val(v) - 150#) < 0.000001 Or Abs(Val(v) - 200#) < 0.000001) Then
+            APS_ParVelUnid = UN_CX_MIN
+        Else
+            APS_ParVelUnid = u
+        End If
+    End If
 End Function
 
 ' Duracao calculada pelo parametro?  Mediseal: sempre automatica (velocidade cadastrada OU a velocidade-base ja existente).

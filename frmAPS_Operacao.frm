@@ -443,7 +443,7 @@ Private Sub CarregarExistente()
         If APS_EhMediseal(o.maquina) And o.caixas > 0 And APS_DurOriginal(o) > 0 And Not o.SemDur Then
             If o.velBase > 0 Then vb = o.velBase Else vb = APS_VelBaseDoCodigo(Trim$(o.codigo))
             If vb > 0 Then
-                inf = (o.caixas * APS_CP_CAIXA) / (vb * APS_DurOriginal(o) * 1440#)
+                inf = o.caixas / (vb * APS_DurOriginal(o) * 1440#)
                 If inf >= 0.01 And inf <= 1.0005 Then
                     If inf > 1# Then inf = 1#
                     txtOEE.Text = APS_FmtQtd(Round(inf * 100#, 1))
@@ -514,7 +514,7 @@ Private Sub AtualizarProduto()
             txtProduto.Text = nomes(i)
 
             If lotes(i) > 0 Then
-                lblLoteFinal.Caption = "Lote final: " & APS_FmtQtd(lotes(i)) & " caixas"
+                lblLoteFinal.Caption = "Quantidade final do lote: " & APS_FmtQtd(lotes(i)) & " comprimidos"
             End If
 
             Exit For
@@ -887,7 +887,7 @@ Private Function ObterDuracao(ByRef dur As Double, ByRef info As String, _
     ElseIf APS_EhMediseal(maq) Then
 
         ' Mediseal SEM velocidade cadastrada em Cadastros e Parametros: mantem o calculo ja existente
-        ' (velocidade-base em comprimidos/min x OEE). A quantidade e informada em comprimidos.
+        ' (velocidade-base em caixas/min x OEE). A quantidade e informada em comprimidos.
         velBase = APS_VelBaseDoCodigo(cod)
         ' operacao ja gravada com velocidade-base propria e mesmo produto: usa a GRAVADA, nao o cadastro de hoje
         If mVelGravada > 0 And APS_Ig(cod, mCodGravado) Then velBase = mVelGravada
@@ -912,7 +912,7 @@ Private Function ObterDuracao(ByRef dur As Double, ByRef info As String, _
 
             dur = mins / 1440#
 
-            info = "Velocidade-base: " & APS_FmtQtd(velBase) & " comprimidos/min" & vbCr & _
+            info = "Velocidade-base: " & APS_FmtQtd(velBase) & " caixas/min" & vbCr & _
                    "OEE: " & APS_FmtQtd(oee * 100#) & "%" & vbCr & _
                    "Velocidade efetiva: " & APS_FmtQtd(vEf) & " comprimidos/min" & vbCr & _
                    "Quantidade: " & APS_FmtQtd(comp) & " comprimidos" & vbCr & _

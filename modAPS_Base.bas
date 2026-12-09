@@ -173,7 +173,7 @@ End Function
 ' Quantidade oficial do lote em COMPRIMIDOS. Coluna criada so quando a primeira operacao com quantidade em comprimidos
 ' e gravada; operacoes antigas ficam com a celula vazia (nada e reescrito) e continuam usando 'Quantidade de Caixas'.
 Public Function H_QCP() As String
-    H_QCP = "Quantidade (comprimidos)"
+    H_QCP = "Quantidade final do lote (comprimidos)"
 End Function
 
 ' Comprimidos da operacao: a quantidade oficial (coluna Quantidade (comprimidos)) ou, em operacao antiga so com
@@ -628,18 +628,19 @@ End Function
 ' Cadastro de produtos
 '----------------------------------------------------------
 Private Function TabProdutos() As Variant
+    ' Quantidades oficiais em comprimidos (nao em milhares e nao em caixas).
     TabProdutos = Array( _
-        "906664|Puran T4 12,5 mcg|833.333|150", _
-        "906655|Puran T4 25 mcg|4000|200", _
-        "906665|Puran T4 37,5 mcg|833.333|150", _
-        "906654|Puran T4 50 mcg|4000|200", _
-        "906666|Puran T4 62,5 mcg|833.333|150", _
-        "906656|Puran T4 75 mcg|2666.667|200", _
-        "906658|Puran T4 100 mcg|2000|200", _
-        "906660|Puran T4 125 mcg|2000|200", _
-        "906661|Puran T4 150 mcg|1333.333|200", _
-        "906663|Puran T4 175 mcg|1333.333|200", _
-        "906667|Puran T4 300 mcg|833.333|200", _
+        "906664|Puran T4 12,5 mcg|833333|150", _
+        "906655|Puran T4 25 mcg|4000000|200", _
+        "906665|Puran T4 37,5 mcg|833333|150", _
+        "906654|Puran T4 50 mcg|4000000|200", _
+        "906666|Puran T4 62,5 mcg|833333|150", _
+        "906656|Puran T4 75 mcg|2666667|200", _
+        "906658|Puran T4 100 mcg|2000000|200", _
+        "906660|Puran T4 125 mcg|2000000|200", _
+        "906661|Puran T4 150 mcg|1333333|200", _
+        "906663|Puran T4 175 mcg|1333333|200", _
+        "906667|Puran T4 300 mcg|833333|200", _
         "906390|Mistura para Puran|-1|0")
 End Function
 
@@ -1612,9 +1613,15 @@ End Function
 
 ' Coluna "Quantidade (comprimidos)": criada no fim da tabela (nenhuma coluna existente e movida), so quando pedido.
 Public Function APS_ColQComp(ByVal ws As Worksheet, Optional ByVal criar As Boolean = False) As Long
-    Dim c As Long
+    Dim c As Long, cLegado As Long
 
     c = APS_Col(ws, H_QCP())
+
+    ' Migra o cabecalho antigo sem mover nem apagar dados.
+    If c = 0 Then
+        c = APS_Col(ws, "Quantidade (comprimidos)")
+        If c > 0 Then ws.Cells(1, c).Value = H_QCP()
+    End If
 
     If c = 0 And criar Then
         c = ws.Cells(1, ws.Columns.Count).End(xlToLeft).Column + 1
@@ -1627,11 +1634,56 @@ Public Function APS_ColQComp(ByVal ws As Worksheet, Optional ByVal criar As Bool
             .HorizontalAlignment = xlCenter
         End With
 
-        ws.Columns(c).ColumnWidth = 24
+        ws.Columns(c).ColumnWidth = 32
     End If
+
+    ' A coluna antiga de caixas permanece oculta para compatibilidade com historico.
+    cLegado = APS_Col(ws, H_QTD())
+    If cLegado > 0 Then ws.Columns(cLegado).Hidden = True
 
     APS_ColQComp = c
 End Function
+
+' Padroniza a exibicao sem apagar a coluna antiga, que continua sendo lida para historico.
+Public Sub APS_PadronizarColunaQuantidade()
+    Dim ws As Worksheet, est As Boolean
+    Dim cComp As Long, cCaixas As Long, ult As Long, r As Long
+    Dim v As Variant, trav As Boolean
+
+    On Error GoTo Fim
+    Set ws = APS_Aba(APS_ABA_OPS)
+    If ws Is Nothing Then Exit Sub
+
+    est = APS_Liberar(ws)
+    APS_Ocupado = APS_Ocupado + 1
+    trav = True
+    cComp = APS_ColQComp(ws, True)
+    cCaixas = APS_Col(ws, H_QTD())
+
+    ' Migra os registros antigos: caixas x 30 = comprimidos.
+    ' A coluna antiga fica preservada (oculta) para auditoria/compatibilidade.
+    If cComp > 0 And cCaixas > 0 Then
+        ult = ws.Cells(ws.Rows.Count, cCaixas).End(xlUp).Row
+        For r = 2 To ult
+            If Len(APS_Txt(ws.Cells(r, cComp).Value)) = 0 Then
+                v = ws.Cells(r, cCaixas).Value2
+                If Not IsError(v) Then
+                    If IsNumeric(v) And Not IsEmpty(v) Then
+                        If CDbl(v) > 0 Then
+                            ws.Cells(r, cComp).NumberFormat = "#,##0"
+                            ws.Cells(r, cComp).Value2 = Round(CDbl(v) * APS_CP_CAIXA, 0)
+                        End If
+                    End If
+                End If
+            End If
+        Next r
+    End If
+
+Fim:
+    On Error Resume Next
+    If trav Then APS_Ocupado = APS_Ocupado - 1
+    If est Then APS_Reproteger ws, est
+End Sub
 
 ' Maior ID numerico gravado na coluna de ID
 Private Function IdMaximo(ByVal ws As Worksheet, ByVal cId As Long) As Long
@@ -2317,16 +2369,17 @@ Public Function APS_MsgForaDoMes() As String
 End Function
 
 '----------------------------------------------------------
-' Mediseal: comprimidos = caixas x 30; velocidade efetiva = base x OEE;
-' minutos = comprimidos / velocidade efetiva
+' Mediseal: lote oficial em comprimidos; caixas = comprimidos / 30.
+' A velocidade-base cadastrada para o APS Puran e em CAIXAS/minuto.
+' OEE e aplicado uma unica vez: minutos = caixas / (velocidade x OEE).
 '----------------------------------------------------------
 Public Function APS_CalcMediseal(ByVal caixas As Double, ByVal velBase As Double, ByVal oee As Double, _
                                  ByRef comprimidos As Double, ByRef velEf As Double, _
                                  ByRef minutos As Double) As Boolean
-    If caixas <= 0 Or velBase <= 0 Or oee <= 0 Then Exit Function
+    If caixas <= 0 Or velBase <= 0 Or oee <= 0 Or oee > 1.0000001 Then Exit Function
     comprimidos = caixas * APS_CP_CAIXA
     velEf = velBase * oee
-    minutos = Round(comprimidos / velEf, 0)
+    minutos = Round(caixas / velEf, 0)
     APS_CalcMediseal = (minutos > 0)
 End Function
 
@@ -3111,6 +3164,11 @@ Public Sub APS_AoAbrir()
     Dim falhas As String
 
     APS_Ocupado = 0
+
+    ' Coluna visivel de quantidade em comprimidos; coluna antiga de caixas fica oculta e preservada.
+    On Error Resume Next
+    APS_PadronizarColunaQuantidade
+    If Err.Number <> 0 Then falhas = falhas & "- Padronizar quantidade: " & Err.Description & vbCrLf: Err.Clear
 
     ' Cada etapa e isolada: uma falha nao impede as demais e e REPORTADA no fim (nada de erro engolido).
     On Error Resume Next
