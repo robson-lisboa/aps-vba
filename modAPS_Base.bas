@@ -173,7 +173,7 @@ End Function
 ' Quantidade oficial do lote em COMPRIMIDOS. Coluna criada so quando a primeira operacao com quantidade em comprimidos
 ' e gravada; operacoes antigas ficam com a celula vazia (nada e reescrito) e continuam usando 'Quantidade de Caixas'.
 Public Function H_QCP() As String
-    H_QCP = "Quantidade (comprimidos)"
+    H_QCP = "Quantidade final do lote (comprimidos)"
 End Function
 
 ' Comprimidos da operacao: a quantidade oficial (coluna Quantidade (comprimidos)) ou, em operacao antiga so com
@@ -1613,9 +1613,15 @@ End Function
 
 ' Coluna "Quantidade (comprimidos)": criada no fim da tabela (nenhuma coluna existente e movida), so quando pedido.
 Public Function APS_ColQComp(ByVal ws As Worksheet, Optional ByVal criar As Boolean = False) As Long
-    Dim c As Long
+    Dim c As Long, cLegado As Long
 
     c = APS_Col(ws, H_QCP())
+
+    ' Migra o cabecalho antigo sem mover nem apagar dados.
+    If c = 0 Then
+        c = APS_Col(ws, "Quantidade (comprimidos)")
+        If c > 0 Then ws.Cells(1, c).Value = H_QCP()
+    End If
 
     If c = 0 And criar Then
         c = ws.Cells(1, ws.Columns.Count).End(xlToLeft).Column + 1
@@ -1628,8 +1634,12 @@ Public Function APS_ColQComp(ByVal ws As Worksheet, Optional ByVal criar As Bool
             .HorizontalAlignment = xlCenter
         End With
 
-        ws.Columns(c).ColumnWidth = 24
+        ws.Columns(c).ColumnWidth = 32
     End If
+
+    ' A coluna antiga de caixas permanece oculta para compatibilidade com historico.
+    cLegado = APS_Col(ws, H_QTD())
+    If cLegado > 0 Then ws.Columns(cLegado).Hidden = True
 
     APS_ColQComp = c
 End Function
