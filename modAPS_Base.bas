@@ -1882,6 +1882,54 @@ Public Sub APS_LimparLinha(ByVal ws As Worksheet, ByVal linha As Long)
     If cVelL > 0 Then ws.Cells(linha, cVelL).ClearContents
 End Sub
 
+' Compacta a lista apos uma exclusao, sem apagar linhas da planilha.
+' Move o registro completo (incluindo ID tecnico) para cima; o ID nunca e renumerado.
+Public Sub APS_CompactarOperacoes(ByVal ws As Worksheet)
+    Dim cCod As Long, cPro As Long, cLot As Long, cId As Long
+    Dim ultima As Long, ultimaCol As Long, destino As Long, origem As Long
+
+    If ws Is Nothing Then Exit Sub
+    cCod = APS_Col(ws, H_COD())
+    cPro = APS_Col(ws, H_PRO())
+    cLot = APS_Col(ws, H_LOT())
+    cId = APS_Col(ws, H_ID())
+    If cCod = 0 Or cPro = 0 Or cLot = 0 Or cId = 0 Then Exit Sub
+
+    ultima = ws.Cells(ws.Rows.Count, cPro).End(xlUp).Row
+    If ws.Cells(ws.Rows.Count, cCod).End(xlUp).Row > ultima Then ultima = ws.Cells(ws.Rows.Count, cCod).End(xlUp).Row
+    If ws.Cells(ws.Rows.Count, cId).End(xlUp).Row > ultima Then ultima = ws.Cells(ws.Rows.Count, cId).End(xlUp).Row
+    If ultima < 2 Then Exit Sub
+
+    ultimaCol = ws.Cells(1, ws.Columns.Count).End(xlToLeft).Column
+    If ultimaCol < cId Then ultimaCol = cId
+
+    destino = 2
+    Do While destino <= ultima
+        If Len(APS_Txt(ws.Cells(destino, cCod).Value)) = 0 And _
+           Len(APS_Txt(ws.Cells(destino, cPro).Value)) = 0 And _
+           Len(APS_Txt(ws.Cells(destino, cLot).Value)) = 0 Then
+            origem = destino + 1
+            Do While origem <= ultima
+                If Len(APS_Txt(ws.Cells(origem, cCod).Value)) > 0 Or _
+                   Len(APS_Txt(ws.Cells(origem, cPro).Value)) > 0 Or _
+                   Len(APS_Txt(ws.Cells(origem, cLot).Value)) > 0 Then Exit Do
+                origem = origem + 1
+            Loop
+
+            If origem > ultima Then
+                ws.Range(ws.Cells(destino, 1), ws.Cells(ultima, ultimaCol)).ClearContents
+                Exit Do
+            End If
+
+            ws.Range(ws.Cells(origem, 1), ws.Cells(origem, ultimaCol)).Copy _
+                Destination:=ws.Cells(destino, 1)
+            ws.Range(ws.Cells(origem, 1), ws.Cells(origem, ultimaCol)).ClearContents
+        End If
+        destino = destino + 1
+    Loop
+    Application.CutCopyMode = False
+End Sub
+
 ' Grava so a identidade (Codigo, Produto, Lote, Maquina) de uma linha ja existente
 Public Sub APS_GravarIdentidade(ByRef o As tOperacao)
     Dim ws As Worksheet, cCod As Long, cPro As Long, cLot As Long, cMaq As Long
@@ -2525,6 +2573,10 @@ Public Function APS_ExcluirOperacao(ByVal id As String) As Boolean
         APS_LimparLinha ws, auxLinhas(i)
     Next i
     APS_LimparLinha ws, linha
+
+    ' Reorganiza a lista sem reutilizar IDs nem quebrar vinculos.
+    APS_CompactarOperacoes ws
+
     APS_Ocupado = APS_Ocupado - 1
 
     APS_Reproteger ws, est
