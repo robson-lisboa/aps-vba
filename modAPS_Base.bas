@@ -2318,16 +2318,17 @@ Public Function APS_MsgForaDoMes() As String
 End Function
 
 '----------------------------------------------------------
-' Mediseal: comprimidos = caixas x 30; velocidade efetiva = base x OEE;
-' minutos = comprimidos / velocidade efetiva
+' Mediseal: lote oficial em comprimidos; caixas = comprimidos / 30.
+' A velocidade-base cadastrada para o APS Puran e em CAIXAS/minuto.
+' OEE e aplicado uma unica vez: minutos = caixas / (velocidade x OEE).
 '----------------------------------------------------------
 Public Function APS_CalcMediseal(ByVal caixas As Double, ByVal velBase As Double, ByVal oee As Double, _
                                  ByRef comprimidos As Double, ByRef velEf As Double, _
                                  ByRef minutos As Double) As Boolean
-    If caixas <= 0 Or velBase <= 0 Or oee <= 0 Then Exit Function
+    If caixas <= 0 Or velBase <= 0 Or oee <= 0 Or oee > 1.0000001 Then Exit Function
     comprimidos = caixas * APS_CP_CAIXA
     velEf = velBase * oee
-    minutos = Round(comprimidos / velEf, 0)
+    minutos = Round(caixas / velEf, 0)
     APS_CalcMediseal = (minutos > 0)
 End Function
 
