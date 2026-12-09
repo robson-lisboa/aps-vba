@@ -1647,13 +1647,35 @@ End Function
 ' Padroniza a exibicao sem apagar a coluna antiga, que continua sendo lida para historico.
 Public Sub APS_PadronizarColunaQuantidade()
     Dim ws As Worksheet, est As Boolean
+    Dim cComp As Long, cCaixas As Long, ult As Long, r As Long
+    Dim v As Variant
 
     On Error GoTo Fim
     Set ws = APS_Aba(APS_ABA_OPS)
     If ws Is Nothing Then Exit Sub
 
     est = APS_Liberar(ws)
-    Call APS_ColQComp(ws, False)
+    cComp = APS_ColQComp(ws, True)
+    cCaixas = APS_Col(ws, H_QTD())
+
+    ' Migra os registros antigos: caixas x 30 = comprimidos.
+    ' A coluna antiga fica preservada (oculta) para auditoria/compatibilidade.
+    If cComp > 0 And cCaixas > 0 Then
+        ult = ws.Cells(ws.Rows.Count, cCaixas).End(xlUp).Row
+        For r = 2 To ult
+            If Len(APS_Txt(ws.Cells(r, cComp).Value)) = 0 Then
+                v = ws.Cells(r, cCaixas).Value2
+                If Not IsError(v) Then
+                    If IsNumeric(v) And Not IsEmpty(v) Then
+                        If CDbl(v) > 0 Then
+                            ws.Cells(r, cComp).NumberFormat = "#,##0"
+                            ws.Cells(r, cComp).Value2 = Round(CDbl(v) * APS_CP_CAIXA, 0)
+                        End If
+                    End If
+                End If
+            End If
+        Next r
+    End If
 
 Fim:
     On Error Resume Next
