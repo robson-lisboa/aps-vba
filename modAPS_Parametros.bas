@@ -602,7 +602,30 @@ End Function
 ' Consultas usadas pela tela da operacao. 0 = nao cadastrado (NUNCA assume valor).
 '----------------------------------------------------------
 Public Function APS_ParLote(ByVal maq As String, ByVal cod As String) As Double
-    APS_ParLote = NumDe(PAR_LOTE, maq, cod)
+    Dim q As Double, padrao As Double
+    Dim cods() As String, nomes() As String, lotes() As Double, vels() As Double
+    Dim i As Long, n As Long
+
+    q = NumDe(PAR_LOTE, maq, cod)
+    n = APS_Produtos(cods, nomes, lotes, vels)
+
+    For i = 1 To n
+        If APS_Ig(cods(i), cod) Then
+            padrao = lotes(i)
+            Exit For
+        End If
+    Next i
+
+    ' Corrige somente o erro conhecido de escala (valor gravado em milhares),
+    ' preservando qualquer tamanho de lote personalizado diferente do cadastro padrao.
+    If q > 0 And padrao > 0 Then
+        If Abs(q - padrao / 1000#) < 0.5 Then q = padrao
+    End If
+
+    ' Sem parametro por maquina: usa a quantidade oficial do produto, em comprimidos.
+    If q <= 0 Then q = padrao
+
+    APS_ParLote = q
 End Function
 
 Public Function APS_ParCPC(ByVal maq As String, ByVal cod As String) As Double
