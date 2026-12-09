@@ -1644,6 +1644,22 @@ Public Function APS_ColQComp(ByVal ws As Worksheet, Optional ByVal criar As Bool
     APS_ColQComp = c
 End Function
 
+' Padroniza a exibicao sem apagar a coluna antiga, que continua sendo lida para historico.
+Public Sub APS_PadronizarColunaQuantidade()
+    Dim ws As Worksheet, est As Boolean
+
+    On Error GoTo Fim
+    Set ws = APS_Aba(APS_ABA_OPS)
+    If ws Is Nothing Then Exit Sub
+
+    est = APS_Liberar(ws)
+    Call APS_ColQComp(ws, False)
+
+Fim:
+    On Error Resume Next
+    If est Then APS_Reproteger ws, est
+End Sub
+
 ' Maior ID numerico gravado na coluna de ID
 Private Function IdMaximo(ByVal ws As Worksheet, ByVal cId As Long) As Long
     Dim r As Long, ult As Long, v As Long
@@ -3123,6 +3139,11 @@ Public Sub APS_AoAbrir()
     Dim falhas As String
 
     APS_Ocupado = 0
+
+    ' Coluna visivel de quantidade em comprimidos; coluna antiga de caixas fica oculta e preservada.
+    On Error Resume Next
+    APS_PadronizarColunaQuantidade
+    If Err.Number <> 0 Then falhas = falhas & "- Padronizar quantidade: " & Err.Description & vbCrLf: Err.Clear
 
     ' Cada etapa e isolada: uma falha nao impede as demais e e REPORTADA no fim (nada de erro engolido).
     On Error Resume Next
