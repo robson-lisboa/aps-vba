@@ -630,6 +630,9 @@ End Function
 
 Public Function APS_ParCPC(ByVal maq As String, ByVal cod As String) As Double
     APS_ParCPC = NumDe(PAR_CPC, maq, cod)
+    ' Todos os produtos Puran comprimidos deste cadastro usam 30 comprimidos por caixa
+    ' (2 blisters x 15). Um valor explicito cadastrado continua tendo prioridade.
+    If APS_ParCPC <= 0 And APS_IndiceProduto(cod) > 0 Then APS_ParCPC = APS_CP_CAIXA
 End Function
 
 Public Function APS_ParVel(ByVal maq As String, ByVal cod As String) As Double
@@ -640,7 +643,15 @@ End Function
 Public Function APS_ParVelUnid(ByVal maq As String, ByVal cod As String) As String
     Dim v As String, u As String
 
-    If APS_RegBuscar(PAR_VEL, maq, cod, v, u) Then APS_ParVelUnid = u
+    If APS_RegBuscar(PAR_VEL, maq, cod, v, u) Then
+        ' Referencias de velocidade do APS Puran (150/200) sao caixas por minuto,
+        ' conforme a formula operacional validada: comprimidos / 30 / velocidade.
+        If APS_IndiceProduto(cod) > 0 And (Abs(Val(v) - 150#) < 0.000001 Or Abs(Val(v) - 200#) < 0.000001) Then
+            APS_ParVelUnid = UN_CX_MIN
+        Else
+            APS_ParVelUnid = u
+        End If
+    End If
 End Function
 
 ' Duracao calculada pelo parametro?  Mediseal: sempre automatica (velocidade cadastrada OU a velocidade-base ja existente).
