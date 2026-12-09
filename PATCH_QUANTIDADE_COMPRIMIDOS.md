@@ -7,7 +7,7 @@
 - As referências de velocidade 150/200 do APS Puran são interpretadas como caixas/minuto, conforme a fórmula validada: comprimidos ÷ 30 ÷ velocidade.
 - O cálculo Mediseal usa caixas/minuto e aplica o OEE uma única vez.
 - O formulário passa a exibir a quantidade final em comprimidos.
-- A coluna antiga de caixas é mantida oculta para preservar compatibilidade com operações históricas; a coluna visível passa a se chamar “Quantidade final do lote (comprimidos)”.
+- A coluna antiga de caixas é mantida oculta para preservar compatibilidade com operações históricas; os valores antigos são copiados para a nova coluna como caixas x 30, sem apagar a origem. A coluna visível passa a se chamar “Quantidade final do lote (comprimidos)”.
 
 ## Conferência numérica (OEE = 100%)
 | Dosagem | Quantidade (comprimidos) | Velocidade (caixas/min) | Tempo de referência |
