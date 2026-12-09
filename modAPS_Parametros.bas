@@ -632,7 +632,7 @@ Public Function APS_ParCPC(ByVal maq As String, ByVal cod As String) As Double
     APS_ParCPC = NumDe(PAR_CPC, maq, cod)
     ' Todos os produtos Puran comprimidos deste cadastro usam 30 comprimidos por caixa
     ' (2 blisters x 15). Um valor explicito cadastrado continua tendo prioridade.
-    If APS_ParCPC <= 0 And APS_IndiceProduto(cod) > 0 Then APS_ParCPC = APS_CP_CAIXA
+    If APS_ParCPC <= 0 And APS_IndiceProduto(cod) > 0 And Not APS_Ig(cod, "906390") Then APS_ParCPC = APS_CP_CAIXA
 End Function
 
 Public Function APS_ParVel(ByVal maq As String, ByVal cod As String) As Double
