@@ -17,9 +17,9 @@ Option Explicit
 '   5     Granulacao                   produto                    texto livre
 '   6     Sala de mistura              produto                    Sala
 '   7     Velocidade nominal           produto x maquina          Caixas/minuto ou Comprimidos/minuto
-'   8     Capacidade                   etapa (Sala de Mistura / Granulacao)   kg
+'   8     Capacidade                   etapa (Sala de Mistura / Granulacao/WET)   kg ou Comprimidos
 '   9     Capacidade meia dosagem      Sala de Mistura x produto  kg   (lista explicita de produtos de meia dosagem)
-' Tipos 3, 4, 5, 6 e 8 sao cadastro de referencia: nenhuma formula os usa (a duracao de Sala/Granulacao segue manual).
+' Tipos 3, 4, 5, 6 e 8 sao cadastro de referencia: nenhuma formula os usa (a duracao de Sala/Granulacao/WET segue manual).
 '
 ' Este modulo NAO cria operacoes nem cards e NAO altera operacoes ja gravadas.
 ' Quantidade oficial do lote = COMPRIMIDOS. Caixas = comprimidos / conteudo por caixa (so para o calculo do tempo).
