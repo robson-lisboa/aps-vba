@@ -95,7 +95,8 @@ Public Function APS_RegUnidades(ByVal t As Long, ByRef u() As String) As Long
         Case PAR_GRANUL: u(1) = "Texto": APS_RegUnidades = 1
         Case PAR_SALA: u(1) = "Sala": APS_RegUnidades = 1
         Case PAR_VEL: u(1) = UN_CX_MIN: u(2) = UN_COMP_MIN: APS_RegUnidades = 2
-        Case PAR_CAPAC, PAR_MEIA: u(1) = "kg": APS_RegUnidades = 1
+        Case PAR_CAPAC: u(1) = "kg": u(2) = "Comprimidos": APS_RegUnidades = 2
+        Case PAR_MEIA: u(1) = "kg": APS_RegUnidades = 1
     End Select
 End Function
 
@@ -641,12 +642,17 @@ Public Function APS_EhMeiaDosagem(ByVal cod As String) As Boolean
 End Function
 
 Public Function APS_CapacidadeKg(ByVal maq As String, ByVal cod As String) As Double
+    ' Compatibilidade: devolve o valor numerico cadastrado, sem converter unidades.
+    APS_CapacidadeKg = APS_CapacidadeValor(maq, cod)
+End Function
+
+Public Function APS_CapacidadeValor(ByVal maq As String, ByVal cod As String) As Double
     Dim v As String, u As String, nm As String
 
     If APS_EhSala(maq) Then
         nm = "Sala de Mistura"
         If APS_RegBuscar(PAR_MEIA, nm, cod, v, u) Then
-            APS_CapacidadeKg = Val(v)
+            APS_CapacidadeValor = Val(v)
             Exit Function
         End If
     ElseIf APS_EhGranulacao(maq) Then
@@ -655,10 +661,23 @@ Public Function APS_CapacidadeKg(ByVal maq As String, ByVal cod As String) As Do
         Exit Function
     End If
 
-    If APS_RegBuscar(PAR_CAPAC, nm, "", v, u) Then APS_CapacidadeKg = Val(v)
+    If APS_RegBuscar(PAR_CAPAC, nm, "", v, u) Then APS_CapacidadeValor = Val(v)
 End Function
 
-'----------------------------------------------------------
+Public Function APS_CapacidadeUnidade(ByVal maq As String) As String
+    Dim v As String, u As String, nm As String
+
+    If APS_EhSala(maq) Then
+        nm = "Sala de Mistura"
+    ElseIf APS_EhGranulacao(maq) Then
+        nm = "Granula" & ChrW(231) & ChrW(227) & "o"
+    Else
+        Exit Function
+    End If
+
+    If APS_RegBuscar(PAR_CAPAC, nm, "", v, u) Then APS_CapacidadeUnidade = u
+End Function
+
 ' Calculo do tempo (FETTE / Mediseal com velocidade cadastrada)
 '   caixas        = comprimidos / conteudo por caixa
 '   tempo nominal = caixas / velocidade nominal (caixas/min)         <- calculo de REFERENCIA: sem OEE, setup nem paradas
@@ -701,15 +720,16 @@ End Function
 ' Resumo do cadastro para a Nova Operacao (produto + maquina). Diz claramente o que existe e o que falta.
 '----------------------------------------------------------
 Public Function APS_ResumoCadastro(ByVal maq As String, ByVal cod As String, ByRef faltando As Boolean) As String
-    Dim lp As Double, cpc As Double, vel As Double, cap As Double, s As String
+    Dim lp As Double, cpc As Double, vel As Double, cap As Double, unCap As String, s As String
 
     faltando = False
     If Len(maq) = 0 Or Len(cod) = 0 Then Exit Function
 
     If APS_EhSala(maq) Or APS_EhGranulacao(maq) Then
-        cap = APS_CapacidadeKg(maq, cod)
-        If cap > 0 Then
-            s = "Capacidade cadastrada: " & APS_ParFmtNum(APS_ParTexto(cap)) & " kg (refer" & ChrW(234) & "ncia). Dura" & ChrW(231) & ChrW(227) & "o manual."
+        cap = APS_CapacidadeValor(maq, cod)
+        unCap = APS_CapacidadeUnidade(maq)
+        If cap > 0 And Len(unCap) > 0 Then
+            s = "Capacidade cadastrada: " & APS_ParFmtNum(APS_ParTexto(cap)) & " " & LCase$(unCap) & ". Dura" & ChrW(231) & ChrW(227) & "o manual."
         Else
             s = "Capacidade n" & ChrW(227) & "o cadastrada para esta etapa. Dura" & ChrW(231) & ChrW(227) & "o manual."
             faltando = True
