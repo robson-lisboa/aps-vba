@@ -139,7 +139,7 @@ Private Sub UserForm_Initialize()
     ' ---------- selecao: Area > Maquina/etapa > Produto
     Lb "Tipo", 12, 38, 150, 12, True
     Set cboArea = Cb("cboArea", 12, 52, 150)
-    cboArea.AddItem "Máquinas"
+    cboArea.AddItem "M" & ChrW(225) & "quinas"
     cboArea.AddItem "Produtos"
     cboArea.AddItem "WET / Mistura"
 
@@ -249,7 +249,7 @@ Private Sub PreencherMaq(ByVal modo As Long)
         lblMaqL.Caption = "Máquina / etapa"
         k = APS_RegMaquinas(PAR_LOTE, ms)
     ElseIf modo = 3 Then
-        lblMaqL.Caption = "2. Etapa"
+        lblMaqL.Caption = "Etapa"
         k = APS_RegMaquinas(PAR_CAPAC, ms)
     Else
         lblMaqL.Caption = "Máquina / etapa"
@@ -482,7 +482,7 @@ Private Sub Descarregar()
 
     MostrarPainel False
     lblSel.ForeColor = RGB(100, 100, 100)
-    lblSel.Caption = "  Escolha a " & ChrW(225) & "rea, a m" & ChrW(225) & "quina e o produto e clique em Carregar par" & ChrW(226) & "metros."
+    lblSel.Caption = "  Selecione os campos e clique em Abrir."
 End Sub
 
 Private Sub Linha(ByVal k As Long, ByVal rotulo As String, ByVal topo As Single, ByVal larg As Single)
