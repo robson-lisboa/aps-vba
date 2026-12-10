@@ -638,15 +638,23 @@ Private Sub CarregarSelecao(ByVal modo As Long, ByVal maq As String, ByVal cod A
 
         Case 3
             lblGrp1.Caption = "Capacidade da etapa (geral)"
-            Linha 1, "Capacidade (kg)", 136, 100
-            If APS_RegBuscar(PAR_CAPAC, maq, "", v, u) Then txtR(1).Text = APS_ParFmtNum(v)
-            lblHint.Caption = "A dura" & ChrW(231) & ChrW(227) & "o desta etapa " & ChrW(233) & " informada manualmente na opera" & ChrW(231) & ChrW(227) & "o."
-            lblHint.Top = 162
+            Linha 1, "Capacidade", 136, 100
+            cU1.Clear
+            cU1.AddItem "kg"
+            cU1.AddItem "Comprimidos"
+            cU1.Width = 130
+            UnidadeNaLinha 136
+            If APS_RegBuscar(PAR_CAPAC, maq, "", v, u) Then
+                txtR(1).Text = APS_ParFmtNum(v)
+                SelecionarItem cU1, u
+            End If
+            lblHint.Caption = "Escolha kg ou comprimidos. A duracao desta etapa continua manual na operacao."
+            lblHint.Top = 164
 
             If APS_EhSala(maq) And Len(cod) > 0 Then
                 Linha 2, "Meia dosagem do produto (kg)", 162, 100
                 If APS_RegBuscar(PAR_MEIA, "Sala de Mistura", cod, v, u) Then txtR(2).Text = APS_ParFmtNum(v)
-                lblHint.Caption = "Meia dosagem: vazio = o produto n" & ChrW(227) & "o usa. A capacidade vale para todos os produtos."
+                lblHint.Caption = "Meia dosagem: vazio = o produto nao usa. A capacidade vale para todos os produtos."
                 lblHint.Top = 190
             End If
     End Select
@@ -740,7 +748,7 @@ Private Function Montar(ByRef t() As Long, ByRef m() As String, ByRef c() As Str
             AddIt n, t, m, c, v, u, PAR_GRANUL, "", mLCod, Trim$(txtR(3).Text), "Texto"
             AddIt n, t, m, c, v, u, PAR_SALA, "", mLCod, Trim$(txtR(4).Text), "Sala"
         Case 3
-            AddIt n, t, m, c, v, u, PAR_CAPAC, mLMaq, "", Trim$(txtR(1).Text), "kg"
+            AddIt n, t, m, c, v, u, PAR_CAPAC, mLMaq, "", Trim$(txtR(1).Text), Trim$(cU1.Text)
             If APS_EhSala(mLMaq) And Len(mLCod) > 0 Then AddIt n, t, m, c, v, u, PAR_MEIA, "Sala de Mistura", mLCod, Trim$(txtR(2).Text), "kg"
     End Select
 
