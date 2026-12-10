@@ -1,6 +1,6 @@
 VERSION 5.00
 Begin {C62A69F0-16DC-11CE-9E98-00AA00574A4F} frmAPS_Parametros 
-   Caption         =   "Cadastro de Parametros"
+   Caption         =   "Parâmetros"
    ClientHeight    =   3600
    ClientLeft      =   45
    ClientTop       =   390
@@ -20,7 +20,7 @@ Option Explicit
 ' A tela inicial mostra so a selecao. Depois de carregar, aparecem SOMENTE os campos da selecao atual;
 ' ao mudar area, maquina ou produto o painel e fechado (com confirmacao se houver alteracao nao salva).
 '   Area 1  Producao por maquina : lote padrao, comprimidos por caixa, velocidade (FETTE 2090, FETTE 2, Mediseal, Blisterflex)
-'   Area 2  Dados do produto     : quantidade de comprimidos, peso, granulacao, sala de mistura
+'   Area 2  Produtos     : quantidade de comprimidos, peso, granulacao, sala de mistura
 '   Area 3  Mistura e granulacao : capacidade geral da etapa (kg) e, na Sala de Mistura, meia dosagem do produto
 ' Campo vazio = parametro nao cadastrado. Salvar grava, RELE o cadastro e confere. Nao cria operacao nem card
 ' e nao altera operacoes ja gravadas. Dados e regras: modAPS_Parametros (sem alteracao no armazenamento).
@@ -121,37 +121,37 @@ End Function
 Private Sub UserForm_Initialize()
     Dim k As Long, l As MSForms.Label
 
-    Me.Caption = "Cadastro de Par" & ChrW(226) & "metros"
+    Me.Caption = "Parâmetros"
     Me.Width = 656
     Me.Height = 168
     Me.StartUpPosition = 1
 
     mBloq = mBloq + 1
 
-    Set l = Lb("Cadastro de Par" & ChrW(226) & "metros", 12, 6, 400, 20, True)
+    Set l = Lb("Parâmetros", 12, 6, 400, 20, True)
     l.Font.Size = 13
     l.ForeColor = RGB(31, 73, 125)
     Set l = Lb("", 12, 30, 616, 1)
     l.BackColor = RGB(190, 200, 215)
-    Set cmdFlex = Bt("cmdFlex", "Cadastro flexivel", 500, 6, 128)
+    Set cmdFlex = Bt("cmdFlex", "Outros cadastros", 500, 6, 128)
     cmdFlex.Font.Bold = True
 
     ' ---------- selecao: Area > Maquina/etapa > Produto
-    Lb "1. " & ChrW(193) & "rea", 12, 38, 150, 12, True
+    Lb "Tipo", 12, 38, 150, 12, True
     Set cboArea = Cb("cboArea", 12, 52, 150)
-    cboArea.AddItem "Produ" & ChrW(231) & ChrW(227) & "o por m" & ChrW(225) & "quina"
-    cboArea.AddItem "Dados do produto"
-    cboArea.AddItem "Mistura e granula" & ChrW(231) & ChrW(227) & "o"
+    cboArea.AddItem "Máquinas"
+    cboArea.AddItem "Produtos"
+    cboArea.AddItem "WET / Mistura"
 
-    Set lblMaqL = Lb("2. M" & ChrW(225) & "quina", 172, 38, 150, 12, True)
+    Set lblMaqL = Lb("Máquina / etapa", 172, 38, 150, 12, True)
     Set cboMaq = Cb("cboMaq", 172, 52, 150)
     cboMaq.Enabled = False
 
-    Set lblProdL = Lb("3. Produto (c" & ChrW(243) & "digo ou nome)", 332, 38, 200, 12, True)
+    Set lblProdL = Lb("Produto", 332, 38, 200, 12, True)
     Set txtBusca = Tx("txtBusca", 332, 52, 200)
     txtBusca.Enabled = False
 
-    Set cmdCarregar = Bt("cmdCarregar", "Carregar par" & ChrW(226) & "metros", 540, 49, 88)
+    Set cmdCarregar = Bt("cmdCarregar", "Abrir", 540, 49, 88)
     cmdCarregar.Font.Bold = True
     cmdCarregar.Height = 24
 
@@ -178,15 +178,15 @@ Private Sub UserForm_Initialize()
 
     Set cU1 = Cb("cU1", 322, 136, 130)
 
-    Set lblTempoL = Lb("Tempo de refer" & ChrW(234) & "ncia", 12, 217, 180)
+    Set lblTempoL = Lb("Tempo", 12, 217, 180)
     Set lblTempo = Lb("", 196, 217, 200, 14, True)
     lblTempo.ForeColor = RGB(31, 73, 125)
     Set lblHint = Lb("", 12, 238, 616, 14)
     lblHint.ForeColor = RGB(100, 100, 100)
 
-    Set cmdSalvar = Bt("cmdSalvar", "Salvar altera" & ChrW(231) & ChrW(245) & "es", 12, 292, 130)
+    Set cmdSalvar = Bt("cmdSalvar", "Salvar", 12, 292, 130)
     cmdSalvar.Font.Bold = True
-    Set cmdDesf = Bt("cmdDesf", "Desfazer altera" & ChrW(231) & ChrW(245) & "es", 150, 292, 130)
+    Set cmdDesf = Bt("cmdDesf", "Cancelar", 150, 292, 130)
     Set cmdFechar = Bt("cmdFechar", "Fechar", 538, 292, 90)
 
     Set lblMsg = Lb("", 12, 324, 616, 30)
@@ -246,13 +246,13 @@ Private Sub PreencherMaq(ByVal modo As Long)
     cboMaq.Clear
 
     If modo = 1 Then
-        lblMaqL.Caption = "2. M" & ChrW(225) & "quina"
+        lblMaqL.Caption = "Máquina / etapa"
         k = APS_RegMaquinas(PAR_LOTE, ms)
     ElseIf modo = 3 Then
         lblMaqL.Caption = "2. Etapa"
         k = APS_RegMaquinas(PAR_CAPAC, ms)
     Else
-        lblMaqL.Caption = "2. M" & ChrW(225) & "quina"
+        lblMaqL.Caption = "Máquina / etapa"
         k = 0
     End If
 
@@ -274,9 +274,9 @@ Private Sub AjustarProduto()
     If modo = 3 Then ativo = APS_EhSala(cboMaq.Text)
 
     If modo = 3 Then
-        lblProdL.Caption = "3. Produto (opcional: meia dosagem)"
+        lblProdL.Caption = "Produto (opcional)"
     Else
-        lblProdL.Caption = "3. Produto (c" & ChrW(243) & "digo ou nome)"
+        lblProdL.Caption = "Produto"
     End If
 
     txtBusca.Enabled = ativo
@@ -582,7 +582,7 @@ Private Sub CarregarSelecao(ByVal modo As Long, ByVal maq As String, ByVal cod A
 
     Select Case modo
         Case 1
-            lblGrp1.Caption = "Par" & ChrW(226) & "metros de produ" & ChrW(231) & ChrW(227) & "o"
+            lblGrp1.Caption = "Produção"
             Linha 1, "Lote padr" & ChrW(227) & "o (comprimidos)", 136, 120
             Linha 2, "Comprimidos por caixa", 162, 120
             If APS_RegBuscar(PAR_LOTE, maq, cod, v, u) Then txtR(1).Text = APS_ParFmtNum(v)
@@ -603,16 +603,16 @@ Private Sub CarregarSelecao(ByVal modo As Long, ByVal maq As String, ByVal cod A
                 lblTempo.Top = 217
                 lblTempoL.Visible = True
                 lblTempo.Visible = True
-                lblHint.Caption = "Tempo de refer" & ChrW(234) & "ncia = lote " & ChrW(247) & " comprimidos por caixa " & ChrW(247) & " velocidade (sem OEE, setup ou paradas)."
+                lblHint.Caption = "Tempo calculado automaticamente."
                 lblHint.Top = 238
             Else
-                lblHint.Caption = "Blisterflex: sem velocidade; a dura" & ChrW(231) & ChrW(227) & "o " & ChrW(233) & " informada manualmente na opera" & ChrW(231) & ChrW(227) & "o."
+                lblHint.Caption = ""
                 lblHint.Top = 192
             End If
 
         Case 2
-            lblGrp1.Caption = "Identifica" & ChrW(231) & ChrW(227) & "o e quantidade"
-            lblGrp2.Caption = "Processos de fabrica" & ChrW(231) & ChrW(227) & "o"
+            lblGrp1.Caption = "Produto"
+            lblGrp2.Caption = "Dados do produto"
             lblGrp2.Visible = True
             Linha 1, "Quantidade de comprimidos", 136, 120
             Linha 2, "Peso", 162, 70
@@ -633,11 +633,11 @@ Private Sub CarregarSelecao(ByVal modo As Long, ByVal maq As String, ByVal cod A
             End If
             If APS_RegBuscar(PAR_GRANUL, "", cod, v, u) Then txtR(3).Text = v
             If APS_RegBuscar(PAR_SALA, "", cod, v, u) Then txtR(4).Text = v
-            lblHint.Caption = "Informativos: n" & ChrW(227) & "o entram no c" & ChrW(225) & "lculo da dura" & ChrW(231) & ChrW(227) & "o."
+            lblHint.Caption = ""
             lblHint.Top = 270
 
         Case 3
-            lblGrp1.Caption = "Capacidade da etapa (geral)"
+            lblGrp1.Caption = "Capacidade"
             Linha 1, "Capacidade", 136, 100
             cU1.Clear
             cU1.AddItem "kg"
@@ -648,13 +648,13 @@ Private Sub CarregarSelecao(ByVal modo As Long, ByVal maq As String, ByVal cod A
                 txtR(1).Text = APS_ParFmtNum(v)
                 SelecionarItem cU1, u
             End If
-            lblHint.Caption = "Escolha kg ou comprimidos. A duracao desta etapa continua manual na operacao."
+            lblHint.Caption = "Informe a capacidade e escolha a unidade."
             lblHint.Top = 164
 
             If APS_EhSala(maq) And Len(cod) > 0 Then
                 Linha 2, "Meia dosagem do produto (kg)", 162, 100
                 If APS_RegBuscar(PAR_MEIA, "Sala de Mistura", cod, v, u) Then txtR(2).Text = APS_ParFmtNum(v)
-                lblHint.Caption = "Meia dosagem: vazio = o produto nao usa. A capacidade vale para todos os produtos."
+                lblHint.Caption = "Meia dosagem (kg), se aplicável."
                 lblHint.Top = 190
             End If
     End Select
@@ -665,7 +665,7 @@ Private Sub CarregarSelecao(ByVal modo As Long, ByVal maq As String, ByVal cod A
     txt = "  "
     Select Case modo
         Case 1: txt = txt & maq & "   " & ChrW(8250) & "   " & NomeProd(cod)
-        Case 2: txt = txt & "Dados do produto   " & ChrW(8250) & "   " & NomeProd(cod)
+        Case 2: txt = txt & "Produtos   " & ChrW(8250) & "   " & NomeProd(cod)
         Case 3
             txt = txt & maq
             If Len(cod) > 0 Then txt = txt & "   " & ChrW(8250) & "   " & NomeProd(cod)
@@ -683,15 +683,15 @@ Private Sub cmdCarregar_Click()
     lstRes.Visible = False
 
     modo = ModoSel()
-    If modo = 0 Then Msg "Escolha a " & ChrW(225) & "rea.", True: Exit Sub
+    If modo = 0 Then Msg "Selecione o tipo.", True: Exit Sub
 
     If modo = 1 Or modo = 3 Then
         maq = Trim$(cboMaq.Text)
         If Len(maq) = 0 Then
             If modo = 1 Then
-                Msg "Escolha a m" & ChrW(225) & "quina.", True
+                Msg "Selecione a máquina.", True
             Else
-                Msg "Escolha a etapa.", True
+                Msg "Selecione a etapa.", True
             End If
             Exit Sub
         End If
@@ -699,7 +699,7 @@ Private Sub cmdCarregar_Click()
 
     cod = ""
     If modo = 1 Or modo = 2 Then
-        If Len(mProdPend) = 0 Then Msg "Pesquise e escolha o produto na lista.", True: Exit Sub
+        If Len(mProdPend) = 0 Then Msg "Selecione um produto.", True: Exit Sub
         cod = mProdPend
     ElseIf APS_EhSala(maq) Then
         cod = mProdPend
