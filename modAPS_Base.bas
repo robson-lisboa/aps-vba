@@ -628,18 +628,19 @@ End Function
 ' Cadastro de produtos
 '----------------------------------------------------------
 Private Function TabProdutos() As Variant
+    ' Quantidades padrao em comprimidos (valores inteiros).
     TabProdutos = Array( _
-        "906664|Puran T4 12,5 mcg|833.333|150", _
-        "906655|Puran T4 25 mcg|4000|200", _
-        "906665|Puran T4 37,5 mcg|833.333|150", _
-        "906654|Puran T4 50 mcg|4000|200", _
-        "906666|Puran T4 62,5 mcg|833.333|150", _
-        "906656|Puran T4 75 mcg|2666.667|200", _
-        "906658|Puran T4 100 mcg|2000|200", _
-        "906660|Puran T4 125 mcg|2000|200", _
-        "906661|Puran T4 150 mcg|1333.333|200", _
-        "906663|Puran T4 175 mcg|1333.333|200", _
-        "906667|Puran T4 300 mcg|833.333|200", _
+        "906664|Puran T4 12,5 mcg|833333|150", _
+        "906655|Puran T4 25 mcg|4000000|200", _
+        "906665|Puran T4 37,5 mcg|833333|150", _
+        "906654|Puran T4 50 mcg|4000000|200", _
+        "906666|Puran T4 62,5 mcg|833333|150", _
+        "906656|Puran T4 75 mcg|2666667|200", _
+        "906658|Puran T4 100 mcg|2000000|200", _
+        "906660|Puran T4 125 mcg|2000000|200", _
+        "906661|Puran T4 150 mcg|2000000|200", _
+        "906663|Puran T4 175 mcg|1333333|200", _
+        "906667|Puran T4 300 mcg|833333|200", _
         "906390|Mistura para Puran|-1|0")
 End Function
 
@@ -672,6 +673,19 @@ Public Function APS_Produtos(ByRef cods() As String, ByRef nomes() As String, _
         End If
     Next i
     APS_Produtos = n
+End Function
+
+Public Function APS_LotePadraoProduto(ByVal codigo As String) As Double
+    Dim c() As String, n() As String, l() As Double, v() As Double
+    Dim i As Long, k As Long
+
+    k = APS_Produtos(c, n, l, v)
+    For i = 1 To k
+        If Trim$(c(i)) = Trim$(codigo) Then
+            If l(i) > 0 Then APS_LotePadraoProduto = l(i)
+            Exit Function
+        End If
+    Next i
 End Function
 
 Public Function APS_IndiceProduto(ByVal codigo As String) As Long
