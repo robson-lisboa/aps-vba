@@ -664,11 +664,19 @@ Public Function APS_CapacidadeValor(ByVal maq As String, ByVal cod As String) As
     If APS_RegBuscar(PAR_CAPAC, nm, "", v, u) Then APS_CapacidadeValor = Val(v)
 End Function
 
-Public Function APS_CapacidadeUnidade(ByVal maq As String) As String
+Public Function APS_CapacidadeUnidade(ByVal maq As String, Optional ByVal cod As String = "") As String
     Dim v As String, u As String, nm As String
 
     If APS_EhSala(maq) Then
         nm = "Sala de Mistura"
+        ' Meia dosagem tem cadastro proprio e permanece em kg.
+        ' A unidade deve acompanhar o mesmo registro usado em APS_CapacidadeValor.
+        If Len(Trim$(cod)) > 0 Then
+            If APS_RegBuscar(PAR_MEIA, nm, cod, v, u) Then
+                APS_CapacidadeUnidade = u
+                Exit Function
+            End If
+        End If
     ElseIf APS_EhGranulacao(maq) Then
         nm = "Granula" & ChrW(231) & ChrW(227) & "o"
     Else
@@ -727,7 +735,7 @@ Public Function APS_ResumoCadastro(ByVal maq As String, ByVal cod As String, ByR
 
     If APS_EhSala(maq) Or APS_EhGranulacao(maq) Then
         cap = APS_CapacidadeValor(maq, cod)
-        unCap = APS_CapacidadeUnidade(maq)
+        unCap = APS_CapacidadeUnidade(maq, cod)
         If cap > 0 And Len(unCap) > 0 Then
             s = "Capacidade cadastrada: " & APS_ParFmtNum(APS_ParTexto(cap)) & " " & LCase$(unCap) & ". Dura" & ChrW(231) & ChrW(227) & "o manual."
         Else
