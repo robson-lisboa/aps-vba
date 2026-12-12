@@ -1180,8 +1180,8 @@ Public Function APS_ProdutoPermitido(ByVal codigo As String, ByVal maq As String
     If APS_EhGranulacao(maq) Then
         APS_ProdutoPermitido = (Trim$(codigo) = APS_CodMistura())
     ElseIf APS_EhMediseal(maq) Then
-        ' velocidade-base ja existente OU velocidade (caixas/min) cadastrada em Cadastros e Parametros
-        APS_ProdutoPermitido = (APS_VelBaseDoCodigo(codigo) > 0) Or (APS_ParVel(maq, codigo) > 0)
+        ' Todos os produtos do catalogo podem ser usados; sem velocidade cadastrada, a duracao e manual.
+        APS_ProdutoPermitido = (APS_IndiceProduto(codigo) > 0)
     Else
         APS_ProdutoPermitido = (APS_IndiceProduto(codigo) > 0)
     End If
