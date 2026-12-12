@@ -524,13 +524,8 @@ Prox:
                 maq = VM_Txt(dados(j, cMaq))
                 unidade = ""
                 If cQUni > 0 Then unidade = VM_Txt(dados(j, cQUni))
-                If Len(unidade) = 0 Then
-                    If APS_EhSala(maq) Then
-                        unidade = "kg"
-                    Else
-                        unidade = "Comprimidos"
-                    End If
-                End If
+                If Len(unidade) = 0 Then unidade = APS_UnidadeQuantidade(maq, VM_Txt(dados(j, cCod)))
+                If Len(unidade) = 0 Then unidade = "Comprimidos"
                 out(i, 7) = Format$(CDbl(v), "#,##0.###") & " " & unidade
                 If VM_Norm(unidade) = "kg" Then totKg = totKg + CDbl(v)
                 If VM_Norm(unidade) = "comprimidos" Then totComp = totComp + CDbl(v)
@@ -545,7 +540,7 @@ Prox:
                 End If
             End If
         End If
-        If CStr(out(i, 7)) = ChrW(8212) And cCx > 0 Then
+        If CStr(out(i, 7)) = ChrW(8212) And cCx > 0 And Not APS_EhGranulacao(VM_Txt(dados(j, cMaq))) Then
             v = dados(j, cCx)
             If Not IsError(v) And IsNumeric(v) And Not IsEmpty(v) Then
                 If CDbl(v) > 0 Then
