@@ -1906,7 +1906,7 @@ Limpeza:
 End Function
 ' Limpa uma linha de dados (A:J e o ID da coluna K). A linha nao e excluida fisicamente.
 Public Sub APS_LimparLinha(ByVal ws As Worksheet, ByVal linha As Long)
-    Dim cId As Long, cOeeL As Long, cVelL As Long
+    Dim cId As Long, cOeeL As Long, cVelL As Long, cQcpL As Long
 
     If linha < 2 Then Exit Sub
 
@@ -1914,6 +1914,10 @@ Public Sub APS_LimparLinha(ByVal ws As Worksheet, ByVal linha As Long)
 
     cId = APS_Col(ws, H_ID())
     If cId > 0 Then ws.Cells(linha, cId).ClearContents
+
+    ' Quantidade em comprimidos pode estar depois da coluna ID em planilhas migradas.
+    cQcpL = APS_Col(ws, H_QCP())
+    If cQcpL > 0 Then ws.Cells(linha, cQcpL).ClearContents
 
     ' OEE e velocidade-base fazem parte da operacao: saem junto
     cOeeL = APS_Col(ws, H_OEE())
