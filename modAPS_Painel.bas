@@ -1497,7 +1497,7 @@ Private Sub PN_TelaMaquina(ByVal ws As Worksheet, ByRef r As Long)
         r = r + 1
         Exit Sub
     End If
-    PN_Cab ws, r, 2, "Produto", "OP", "Lote", "M" & ChrW(225) & "quina", "In" & ChrW(237) & "cio", "Fim", "Situa" & ChrW(231) & "" & ChrW(227) & "o", "Comprimidos planejados", "Setup e limpeza (h)", "Atraso (h)"
+    PN_Cab ws, r, 2, "Produto", "OP", "Lote", "M" & ChrW(225) & "quina", "In" & ChrW(237) & "cio", "Fim", "Situa" & ChrW(231) & "" & ChrW(227) & "o", "Quantidade planejada", "Setup e limpeza (h)", "Atraso (h)"
     r = r + 1
 
     q = n
@@ -1521,14 +1521,22 @@ Private Sub PN_TelaMaquina(ByVal ws As Worksheet, ByRef r As Long)
         vv(k, 5) = pnOps(i).ini
         vv(k, 6) = pnOps(i).fim
         vv(k, 7) = flg
-        If APS_Ig(pnOps(i).status, APS_ST_CANCELADA) Then vv(k, 8) = 0 Else vv(k, 8) = APS_CompDaOp(pnOps(i)) * fr
+        If APS_Ig(pnOps(i).status, APS_ST_CANCELADA) Then
+            vv(k, 8) = ChrW(8212)
+        ElseIf APS_Ig(pnOps(i).qtdUnidade, "kg") Then
+            vv(k, 8) = APS_FmtQtd(pnOps(i).qtdValor * fr) & " kg"
+        ElseIf APS_CompDaOp(pnOps(i)) > APS_EPS Then
+            vv(k, 8) = APS_FmtQtd(APS_CompDaOp(pnOps(i)) * fr) & " Comprimidos"
+        Else
+            vv(k, 8) = ChrW(8212)
+        End If
         vv(k, 9) = setH
         vv(k, 10) = pnOps(i).atraso * 24
     Next k
     ws.Range(ws.Cells(r, 2), ws.Cells(r + q - 1, 4)).NumberFormat = "@"
     ws.Range(ws.Cells(r, 2), ws.Cells(r + q - 1, 11)).Value = vv
     ws.Range(ws.Cells(r, 6), ws.Cells(r + q - 1, 7)).NumberFormat = "dd/mm/yy hh:mm"
-    ws.Range(ws.Cells(r, 9), ws.Cells(r + q - 1, 9)).NumberFormat = "#,##0"
+    ws.Range(ws.Cells(r, 9), ws.Cells(r + q - 1, 9)).NumberFormat = "@"
     ws.Range(ws.Cells(r, 10), ws.Cells(r + q - 1, 11)).NumberFormat = "0.0"
     ws.Range(ws.Cells(r, 3), ws.Cells(r + q - 1, 11)).HorizontalAlignment = xlCenter
     ws.Range(ws.Cells(r, 2), ws.Cells(r + q - 1, 2)).ShrinkToFit = True
