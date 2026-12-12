@@ -918,10 +918,11 @@ Private Function ObterDuracao(ByRef dur As Double, ByRef info As String, _
 
         End If
 
-    ElseIf APS_EhMediseal(maq) Then
+    ElseIf APS_EhMediseal(maq) And _
+           (APS_VelBaseDoCodigo(cod) > 0 Or (mVelGravada > 0 And APS_Ig(cod, mCodGravado))) Then
 
-        ' Mediseal SEM velocidade cadastrada em Cadastros e Parametros: mantem o calculo ja existente
-        ' (velocidade-base em comprimidos/min x OEE). A quantidade e informada em comprimidos.
+        ' Mediseal usa a velocidade-base legada do produto quando nao ha velocidade especifica
+        ' cadastrada. Se nenhuma velocidade existir, cai no fluxo manual de duracao.
         velBase = APS_VelBaseDoCodigo(cod)
         ' operacao ja gravada com velocidade-base propria e mesmo produto: usa a GRAVADA, nao o cadastro de hoje
         If mVelGravada > 0 And APS_Ig(cod, mCodGravado) Then velBase = mVelGravada
