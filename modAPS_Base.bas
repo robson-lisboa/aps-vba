@@ -637,15 +637,9 @@ Public Function APS_ParaDuracao(ByVal s As String) As Double
 End Function
 
 Public Function APS_ParaQtd(ByVal s As String) As Double
-    s = Replace(Replace(Trim$(s), ".", ""), " ", "")
-
-    If Len(s) = 0 Then Exit Function
-    If s Like "*[!0-9,]*" Then Exit Function
-    If InStr(s, ",") <> InStrRev(s, ",") Then Exit Function
-
-    s = Replace(s, ",", ".")
-
-    APS_ParaQtd = Val(s)
+    ' Usa o parser comum de parametros: aceita milhar e decimal sem transformar
+    ' entradas como 2.5 kg em 25 kg.
+    APS_ParaQtd = APS_ParNumero(s)
 End Function
 
 Public Function APS_FmtQtd(ByVal q As Double) As String
