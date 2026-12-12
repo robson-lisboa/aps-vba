@@ -562,9 +562,10 @@ End Function
 Private Sub PreencherLotePadrao()
     Dim lp As Double, cur As String
 
-    If Len(cboMaquina.Text) = 0 Or Len(Trim$(cboCodigo.Text)) = 0 Then Exit Sub
+    If Len(Trim$(cboCodigo.Text)) = 0 Then Exit Sub
 
-    lp = APS_ParLote(cboMaquina.Text, Trim$(cboCodigo.Text))
+    If Len(cboMaquina.Text) > 0 Then lp = APS_ParLote(cboMaquina.Text, Trim$(cboCodigo.Text))
+    If lp <= 0 Then lp = APS_LotePadraoProduto(Trim$(cboCodigo.Text))
     cur = Trim$(txtQtd.Text)
 
     If Len(cur) > 0 And cur <> mAutoQtd Then Exit Sub
@@ -707,6 +708,7 @@ Private Sub cboCodigo_Change()
 
     mBloq = mBloq - 1
 
+    PreencherLotePadrao
     AtualizarHabilitacao
     Recalcular
 End Sub
