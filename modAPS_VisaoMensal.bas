@@ -527,8 +527,8 @@ Prox:
                 If Len(unidade) = 0 Then unidade = APS_UnidadeQuantidade(maq, VM_Txt(dados(j, cCod)))
                 If Len(unidade) = 0 Then unidade = "Comprimidos"
                 out(i, 7) = Format$(CDbl(v), "#,##0.###") & " " & unidade
-                If VM_Norm(unidade) = "kg" Then totKg = totKg + CDbl(v)
-                If VM_Norm(unidade) = "comprimidos" Then totComp = totComp + CDbl(v)
+                If VM_Norm(unidade) = "kg" And nst <> "cancelada" Then If nst <> "cancelada" Then totKg = totKg + CDbl(v)
+                If VM_Norm(unidade) = "comprimidos" And nst <> "cancelada" Then If nst <> "cancelada" Then totComp = totComp + CDbl(v)
             End If
         End If
         If CStr(out(i, 7)) = ChrW(8212) And cQcp > 0 Then
@@ -550,7 +550,7 @@ Prox:
                         totKg = totKg + CDbl(v)
                     Else
                         out(i, 7) = Format$(CDbl(v) * 30, "#,##0") & " Comprimidos"
-                        totComp = totComp + CDbl(v) * 30
+                        If nst <> "cancelada" Then totComp = totComp + CDbl(v) * 30
                     End If
                 End If
             End If
