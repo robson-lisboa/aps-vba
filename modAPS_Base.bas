@@ -2066,7 +2066,7 @@ Public Sub APS_CompactarOperacoes(ByVal ws As Worksheet)
     If ultima > 2 Then
         ultimaCol = ws.Cells(1, ws.Columns.Count).End(xlToLeft).Column
         With ws.Range(ws.Cells(1, 1), ws.Cells(ultima, ultimaCol))
-            .Sort Key1:=ws.Cells(1, cIni), Order1:=xlAscending, Header:=xlYes, _
+            .Sort Key1:=ws.Cells(2, cIni), Order1:=xlAscending, Header:=xlYes, _
                   Orientation:=xlTopToBottom, MatchCase:=False
         End With
     End If
