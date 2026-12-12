@@ -135,7 +135,7 @@ End Function
 '----------------------------------------------------------
 ' Numeros digitados / exibidos (independente da configuracao regional do Windows)
 '   aceita "4.000.000", "1.000,5", "12,5", "0.5", "12.5"; ponto com 3 digitos apos o primeiro grupo = milhar.
-'   Devolve 0 se invalido. (APS_ParaQtd da Base tratava "0.5" como 5.)
+'   Devolve 0 se invalido. APS_ParaQtd agora reutiliza este parser para manter a mesma regra.
 '----------------------------------------------------------
 Public Function APS_ParNumero(ByVal s As String) As Double
     Dim t As String, p() As String, i As Long, ok As Boolean
