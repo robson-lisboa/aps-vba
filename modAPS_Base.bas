@@ -1471,18 +1471,14 @@ Public Function APS_LerOps(ByRef ops() As tOperacao) As Long
                     End If
                     If cQUni > 0 Then .qtdUnidade = APS_Txt(ws.Cells(r, cQUni).Value)
                     If Len(.qtdUnidade) = 0 Then
-                        If APS_EhSala(.maquina) Then
-                            .qtdUnidade = "kg"
-                            If .qtdValor <= 0 And .caixas > 0 Then .qtdValor = .caixas
-                        ElseIf .comp > 0 Or .caixas > 0 Then
-                            .qtdUnidade = "Comprimidos"
-                            If .qtdValor <= 0 Then .qtdValor = APS_CompDaOpLegacy(.comp, .caixas)
-                        End If
+                        ' Recupera a unidade pela configuracao atual da maquina, inclusive WET/Granulacao.
+                        ' A quantidade salva pelo usuario continua prevalecendo; este trecho so trata registros legados.
+                        .qtdUnidade = APS_UnidadeQuantidade(.maquina, .codigo)
                     End If
-                    If .qtdValor <= 0 Then
-                        If .comp > 0 Then
-                            .qtdValor = .comp
-                        ElseIf .caixas > 0 And Not APS_EhSala(.maquina) Then
+                    If .qtdValor <= 0 And .caixas > 0 Then
+                        If APS_Ig(.qtdUnidade, "kg") Then
+                            .qtdValor = .caixas
+                        Else
                             .qtdValor = .caixas * APS_CP_CAIXA
                         End If
                     End If
