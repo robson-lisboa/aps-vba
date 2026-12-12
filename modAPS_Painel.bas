@@ -532,7 +532,9 @@ Private Sub PN_SomaProd(ByRef a As tAgg, ByRef o As tOperacao, ByVal conf As Boo
     a.comp = a.comp + APS_CompDaOp(o) * fr
     a.hProd = a.hProd + wOv * 24
     If APS_Ig(o.status, APS_ST_ATRASADA) Or o.atraso > APS_EPS Then a.nAtrAny = a.nAtrAny + 1
-    If APS_CompDaOp(o) <= APS_EPS Then a.nSemQtd = a.nSemQtd + 1
+    If Not APS_Ig(o.qtdUnidade, "kg") And Not APS_EhSala(o.maquina) Then
+        If APS_CompDaOp(o) <= APS_EPS Then a.nSemQtd = a.nSemQtd + 1
+    End If
     If o.atraso > APS_EPS Then
         a.nAtrReg = a.nAtrReg + 1
         a.hAtrReg = a.hAtrReg + o.atraso * 24
