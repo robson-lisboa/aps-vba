@@ -1974,7 +1974,7 @@ Limpeza:
     If ocupou Then APS_Ocupado = APS_Ocupado - 1
     If est Then APS_Reproteger ws, est
 End Function
-' Limpa uma linha de dados (A:J e o ID da coluna K). A linha nao e excluida fisicamente.
+' Limpa todos os campos da operacao, inclusive colunas tecnicas que estejam apos o ID. A linha nao e excluida fisicamente.
 Public Sub APS_LimparLinha(ByVal ws As Worksheet, ByVal linha As Long)
     Dim cId As Long, cOeeL As Long, cVelL As Long, cQcpL As Long, cQValL As Long, cQUniL As Long
 
