@@ -535,7 +535,8 @@ Prox:
                 If VM_Norm(st) = "kg" Then totKg = totKg + CDbl(v)
                 If VM_Norm(st) = "comprimidos" Then totComp = totComp + CDbl(v)
             End If
-        ElseIf cQcp > 0 Then
+        End If
+        If CStr(out(i, 7)) = ChrW(8212) And cQcp > 0 Then
             v = dados(j, cQcp)
             If Not IsError(v) And IsNumeric(v) And Not IsEmpty(v) Then
                 If CDbl(v) > 0 Then
@@ -543,7 +544,8 @@ Prox:
                     totComp = totComp + CDbl(v)
                 End If
             End If
-        ElseIf cCx > 0 Then
+        End If
+        If CStr(out(i, 7)) = ChrW(8212) And cCx > 0 Then
             v = dados(j, cCx)
             If Not IsError(v) And IsNumeric(v) And Not IsEmpty(v) Then
                 If CDbl(v) > 0 Then
