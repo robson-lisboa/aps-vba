@@ -2670,6 +2670,7 @@ Public Function APS_ExcluirOperacao(ByVal id As String) As Boolean
     Dim i As Long
     Dim linha As Long
     Dim est As Boolean
+    Dim ocupou As Boolean
 
     On Error GoTo Falha
 
@@ -2719,6 +2720,7 @@ Public Function APS_ExcluirOperacao(ByVal id As String) As Boolean
     ' A:J + ID (K) da linha sao limpos; a linha nao e excluida fisicamente. O ID excluido
     ' NAO e reutilizado (o contador so avanca). Remove antes as linhas Setup/Limpeza vinculadas.
     APS_Ocupado = APS_Ocupado + 1
+    ocupou = True
     For i = 1 To nAux
         APS_LimparLinha ws, auxLinhas(i)
     Next i
@@ -2728,6 +2730,7 @@ Public Function APS_ExcluirOperacao(ByVal id As String) As Boolean
     APS_CompactarOperacoes ws
 
     APS_Ocupado = APS_Ocupado - 1
+    ocupou = False
 
     APS_Reproteger ws, est
 
@@ -2748,7 +2751,7 @@ Falha:
 
     ' [CORRECAO] O APS_Ocupado foi adquirido antes da limpeza (linha 2419).
     ' Em caso de erro, restaura o counter e a protecao da planilha antes de sair.
-    APS_Ocupado = APS_Ocupado - 1
+    If ocupou Then APS_Ocupado = APS_Ocupado - 1
     If Not ws Is Nothing Then
         APS_Reproteger ws, est
     End If
