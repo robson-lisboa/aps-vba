@@ -621,11 +621,12 @@ Public Function APS_ParVelUnid(ByVal maq As String, ByVal cod As String) As Stri
     If APS_RegBuscar(PAR_VEL, maq, cod, v, u) Then APS_ParVelUnid = u
 End Function
 
-' Duracao calculada pelo parametro?  Mediseal: sempre automatica (velocidade cadastrada OU a velocidade-base ja existente).
-' FETTE: automatica SO quando ha velocidade cadastrada.
+' Duracao automatica somente quando existe uma velocidade utilizavel.
+' Mediseal aceita velocidade cadastrada nos parametros ou a velocidade-base legada do produto.
+' FETTE depende exclusivamente da velocidade cadastrada para a combinacao maquina/produto.
 Public Function APS_DurAutomatica(ByVal maq As String, ByVal cod As String) As Boolean
     If APS_EhMediseal(maq) Then
-        APS_DurAutomatica = True
+        APS_DurAutomatica = (APS_ParVel(maq, cod) > 0 Or APS_VelBaseDoCodigo(cod) > 0)
     ElseIf APS_EhFette(maq) Then
         APS_DurAutomatica = (APS_ParVel(maq, cod) > 0)
     End If
