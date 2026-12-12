@@ -643,11 +643,8 @@ Public Function APS_ParaQtd(ByVal s As String) As Double
 End Function
 
 Public Function APS_FmtQtd(ByVal q As Double) As String
-    If q = Int(q) Then
-        APS_FmtQtd = Format$(q, "#,##0")
-    Else
-        APS_FmtQtd = Format$(q, "#,##0.000")
-    End If
+    ' Casas decimais opcionais: mostra 2,5 como 2,5 (nao 2,500).
+    APS_FmtQtd = Format$(q, "#,##0.###")
 End Function
 
 Public Function APS_ArredMin(ByVal x As Double) As Double
