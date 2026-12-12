@@ -1667,6 +1667,32 @@ Public Function APS_ColQComp(ByVal ws As Worksheet, Optional ByVal criar As Bool
     APS_ColQComp = c
 End Function
 
+' Colunas tecnicas persistentes (OEE e velocidade-base). Sao criadas sem mover
+' as colunas de dados existentes e ficam ocultas para nao poluir a interface.
+Public Function APS_ColTecnica(ByVal ws As Worksheet, ByVal cab As String, _
+                               Optional ByVal criar As Boolean = False) As Long
+    Dim c As Long
+
+    If ws Is Nothing Then Exit Function
+    c = APS_Col(ws, cab)
+
+    If c = 0 And criar Then
+        c = ws.Cells(1, ws.Columns.Count).End(xlToLeft).Column + 1
+        With ws.Cells(1, c)
+            .Value = cab
+            .Interior.Color = RGB(31, 78, 120)
+            .Font.Color = RGB(255, 255, 255)
+            .Font.Bold = True
+            .HorizontalAlignment = xlCenter
+        End With
+        ws.Columns(c).Hidden = True
+    ElseIf c > 0 Then
+        ws.Columns(c).Hidden = True
+    End If
+
+    APS_ColTecnica = c
+End Function
+
 ' Maior ID numerico gravado na coluna de ID
 Private Function IdMaximo(ByVal ws As Worksheet, ByVal cId As Long) As Long
     Dim r As Long, ult As Long, v As Long
@@ -2005,8 +2031,6 @@ Public Sub APS_GravarOp(ByRef o As tOperacao)
     cQtd = APS_Col(ws, H_QTD())
     cDur = APS_Col(ws, H_DUR())
     cOrd = APS_Col(ws, H_ORD())
-    cOee = APS_Col(ws, H_OEE())
-    cVel = APS_Col(ws, H_VEL())
     cAtr = APS_Col(ws, H_ATR())
     cQcp = APS_ColQComp(ws, o.comp > 0)     ' so cria a coluna quando ha quantidade em comprimidos para gravar
 
@@ -2027,6 +2051,10 @@ Public Sub APS_GravarOp(ByRef o As tOperacao)
 
     ' ID tecnico persistente (coluna K). Nunca derivado da linha nem reutilizado.
     cId = APS_ColID(ws, True)
+    ' OEE e velocidade-base precisam existir fisicamente para que o valor informado
+    ' sobreviva ao fechamento e seja recuperado ao abrir o card para edicao.
+    cOee = APS_ColTecnica(ws, H_OEE(), True)
+    cVel = APS_ColTecnica(ws, H_VEL(), True)
     If cId > 0 Then
         If Len(o.id) = 0 Or Not IsNumeric(o.id) Then
             idAnt = o.id
