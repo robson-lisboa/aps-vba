@@ -625,9 +625,9 @@ End Function
 ' Mediseal aceita velocidade cadastrada nos parametros ou a velocidade-base legada do produto.
 ' FETTE depende exclusivamente da velocidade cadastrada para a combinacao maquina/produto.
 Public Function APS_DurAutomatica(ByVal maq As String, ByVal cod As String) As Boolean
-    If APS_EhMediseal(maq) Then
-        APS_DurAutomatica = (APS_ParVel(maq, cod) > 0 Or APS_VelBaseDoCodigo(cod) > 0)
-    ElseIf APS_EhFette(maq) Then
+    ' Novas operacoes usam somente a velocidade cadastrada para a combinacao maquina/produto.
+    ' Velocidade-base legada e preservada separadamente apenas ao editar operacoes antigas.
+    If APS_EhMediseal(maq) Or APS_EhFette(maq) Then
         APS_DurAutomatica = (APS_ParVel(maq, cod) > 0)
     End If
 End Function
