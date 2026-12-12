@@ -216,7 +216,7 @@ Private Sub VM_Construir(ByVal ws As Worksheet)
     ws.Rows(9).RowHeight = 22
 
     ' cabecalho da tabela
-    rot = Array("OP", "Produto", "Lote", "M" & ChrW(225) & "quina", "In" & ChrW(237) & "cio", "Fim", "Qtd. planejada (caixas)", "Status")
+    rot = Array("OP", "Produto", "Lote", "M" & ChrW(225) & "quina", "In" & ChrW(237) & "cio", "Fim", "Quantidade informada", "Status")
     For i = 0 To 7
         ws.Cells(10, 2 + i).Value2 = rot(i)
     Next i
@@ -332,11 +332,11 @@ Public Sub APS_VM_Atualizar()
     Dim mIni As Double, mFim As Double
     Dim cab As Variant, dados As Variant, nC As Long, nL As Long, ult As Long, i As Long, j As Long, k As Long
     Dim cCod As Long, cPro As Long, cOP As Long, cLot As Long, cMaq As Long, cIni As Long, cFim As Long
-    Dim cSt As Long, cObs As Long, cCx As Long
+    Dim cSt As Long, cObs As Long, cCx As Long, cQVal As Long, cQUni As Long, cQcp As Long
     Dim ini As Double, fim As Double, st As String, nst As String, maq As String
     Dim keep() As Long, tmp As Long, out() As Variant
     Dim nConc As Long, nAnd As Long, nPla As Long, nAtr As Long, nOut As Long
-    Dim totCx As Double, semCx As Long, semData As Long, ignSetup As Long
+    Dim totComp As Double, totKg As Double, semQtd As Long, semData As Long, ignSetup As Long
     Dim minAno As Long, maxAno As Long, lo As Long, hi As Long
     Dim maqs As Collection, listaMaq() As String, nMaq As Long, chave As String
     Dim evt As Boolean, passo As String, msg As String, vm As Variant, v As Variant, fixos As Variant
@@ -393,6 +393,9 @@ Public Sub APS_VM_Atualizar()
     cSt = VM_AchaCol(cab, nC, "Planejamento")
     cObs = VM_AchaCol(cab, nC, "Observa" & ChrW(231) & ChrW(245) & "es")
     cCx = VM_AchaCol(cab, nC, "Quantidade de Caixas")
+    cQVal = VM_AchaCol(cab, nC, "Quantidade informada")
+    cQUni = VM_AchaCol(cab, nC, "Unidade da quantidade")
+    cQcp = VM_AchaCol(cab, nC, "Quantidade (comprimidos)")
     msg = ""
     If cPro = 0 Then msg = msg & " Produto;"
     If cMaq = 0 Then msg = msg & " M" & ChrW(225) & "quina;"
@@ -514,15 +517,48 @@ Prox:
         out(i, 5) = CDbl(dados(j, cIni))
         If VarType(dados(j, cFim)) = vbDouble Then out(i, 6) = CDbl(dados(j, cFim)) Else out(i, 6) = CDbl(dados(j, cIni))
         out(i, 7) = ChrW(8212)
-        If cCx > 0 Then
+        v = Empty
+        If cQVal > 0 Then v = dados(j, cQVal)
+        If Not IsError(v) And IsNumeric(v) And Not IsEmpty(v) Then
+            If CDbl(v) > 0 Then
+                maq = VM_Txt(dados(j, cMaq))
+                st = ""
+                If cQUni > 0 Then st = VM_Txt(dados(j, cQUni))
+                If Len(st) = 0 Then
+                    If APS_EhSala(maq) Then
+                        st = "kg"
+                    Else
+                        st = "Comprimidos"
+                    End If
+                End If
+                out(i, 7) = Format$(CDbl(v), "#,##0.###") & " " & st
+                If VM_Norm(st) = "kg" Then totKg = totKg + CDbl(v)
+                If VM_Norm(st) = "comprimidos" Then totComp = totComp + CDbl(v)
+            End If
+        ElseIf cQcp > 0 Then
+            v = dados(j, cQcp)
+            If Not IsError(v) And IsNumeric(v) And Not IsEmpty(v) Then
+                If CDbl(v) > 0 Then
+                    out(i, 7) = Format$(CDbl(v), "#,##0") & " Comprimidos"
+                    totComp = totComp + CDbl(v)
+                End If
+            End If
+        ElseIf cCx > 0 Then
             v = dados(j, cCx)
-            If Not IsError(v) Then
-                If VarType(v) = vbDouble Then
-                    If v > 0 Then out(i, 7) = CDbl(v): totCx = totCx + CDbl(v)
+            If Not IsError(v) And IsNumeric(v) And Not IsEmpty(v) Then
+                If CDbl(v) > 0 Then
+                    maq = VM_Txt(dados(j, cMaq))
+                    If APS_EhSala(maq) Then
+                        out(i, 7) = Format$(CDbl(v), "#,##0.###") & " kg"
+                        totKg = totKg + CDbl(v)
+                    Else
+                        out(i, 7) = Format$(CDbl(v) * 30, "#,##0") & " Comprimidos"
+                        totComp = totComp + CDbl(v) * 30
+                    End If
                 End If
             End If
         End If
-        If VarType(out(i, 7)) <> vbDouble Then semCx = semCx + 1
+        If CStr(out(i, 7)) = ChrW(8212) Then semQtd = semQtd + 1
         out(i, 8) = st
     Next i
 
@@ -567,8 +603,10 @@ Prox:
     ws.Range("D7").Value2 = nAnd
     ws.Range("F7").Value2 = nPla
     ws.Range("H7").Value2 = nAtr
-    msg = "Total: " & k & IIf(k = 1, " ordem", " ordens") & "   |   Caixas planejadas (onde informada): " & Format$(totCx, "#,##0")
-    If semCx > 0 Then msg = msg & " (" & semCx & " sem quantidade)"
+    msg = "Total: " & k & IIf(k = 1, " ordem", " ordens")
+    If totComp > 0 Then msg = msg & "   |   Comprimidos: " & Format$(totComp, "#,##0")
+    If totKg > 0 Then msg = msg & "   |   kg: " & Format$(totKg, "#,##0.###")
+    If semQtd > 0 Then msg = msg & " (" & semQtd & " sem quantidade)"
     If nOut > 0 Then msg = msg & "   |   Outros status (Cancelada/Conflito/sem status): " & nOut
     If semData > 0 Then msg = msg & "   |   Ignoradas por data inv" & ChrW(225) & "lida: " & semData
     ws.Range("B8").Value2 = msg
@@ -600,7 +638,7 @@ Prox:
         ws.Range(ws.Cells(VM_L1, 2), ws.Cells(VM_L1 + k - 1, 4)).NumberFormat = "@"
         ws.Range(ws.Cells(VM_L1, 5), ws.Cells(VM_L1 + k - 1, 5)).NumberFormat = "@"
         ws.Range(ws.Cells(VM_L1, 6), ws.Cells(VM_L1 + k - 1, 7)).NumberFormat = "dd/mm/yyyy hh:mm"
-        ws.Range(ws.Cells(VM_L1, 8), ws.Cells(VM_L1 + k - 1, 8)).NumberFormat = "#,##0"
+        ws.Range(ws.Cells(VM_L1, 8), ws.Cells(VM_L1 + k - 1, 8)).NumberFormat = "@"
         ws.Range(ws.Cells(VM_L1, 9), ws.Cells(VM_L1 + k - 1, 9)).NumberFormat = "@"
         ws.Range(ws.Cells(VM_L1, 2), ws.Cells(VM_L1 + k - 1, 9)).Value2 = out
         With ws.Range(ws.Cells(VM_L1, 2), ws.Cells(VM_L1 + k - 1, 9))
