@@ -527,8 +527,8 @@ Prox:
                 If Len(unidade) = 0 Then unidade = APS_UnidadeQuantidade(maq, VM_Txt(dados(j, cCod)))
                 If Len(unidade) = 0 Then unidade = "Comprimidos"
                 out(i, 7) = Format$(CDbl(v), "#,##0.###") & " " & unidade
-                If VM_Norm(unidade) = "kg" And nst <> "cancelada" Then If nst <> "cancelada" Then totKg = totKg + CDbl(v)
-                If VM_Norm(unidade) = "comprimidos" And nst <> "cancelada" Then If nst <> "cancelada" Then totComp = totComp + CDbl(v)
+                If VM_Norm(unidade) = "kg" And nst <> "cancelada" Then totKg = totKg + CDbl(v)
+                If VM_Norm(unidade) = "comprimidos" And nst <> "cancelada" Then totComp = totComp + CDbl(v)
             End If
         End If
         If CStr(out(i, 7)) = ChrW(8212) And cQcp > 0 Then
@@ -536,7 +536,7 @@ Prox:
             If Not IsError(v) And IsNumeric(v) And Not IsEmpty(v) Then
                 If CDbl(v) > 0 Then
                     out(i, 7) = Format$(CDbl(v), "#,##0") & " Comprimidos"
-                    totComp = totComp + CDbl(v)
+                    If nst <> "cancelada" Then totComp = totComp + CDbl(v)
                 End If
             End If
         End If
@@ -547,7 +547,7 @@ Prox:
                     maq = VM_Txt(dados(j, cMaq))
                     If APS_EhSala(maq) Then
                         out(i, 7) = Format$(CDbl(v), "#,##0.###") & " kg"
-                        totKg = totKg + CDbl(v)
+                        If nst <> "cancelada" Then totKg = totKg + CDbl(v)
                     Else
                         out(i, 7) = Format$(CDbl(v) * 30, "#,##0") & " Comprimidos"
                         If nst <> "cancelada" Then totComp = totComp + CDbl(v) * 30
