@@ -1480,7 +1480,11 @@ Public Function APS_LerOps(ByRef ops() As tOperacao) As Long
                         End If
                     End If
                     If .qtdValor <= 0 Then
-                        If .comp > 0 Then .qtdValor = .comp ElseIf .caixas > 0 And Not APS_EhSala(.maquina) Then .qtdValor = .caixas * APS_CP_CAIXA
+                        If .comp > 0 Then
+                            .qtdValor = .comp
+                        ElseIf .caixas > 0 And Not APS_EhSala(.maquina) Then
+                            .qtdValor = .caixas * APS_CP_CAIXA
+                        End If
                     End If
 
                     If cQcp > 0 Then
