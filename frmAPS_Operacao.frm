@@ -596,6 +596,7 @@ Private Sub AtualizarHabilitacao()
     Dim tLote As Boolean
     Dim tMaq As Boolean
     Dim med As Boolean
+    Dim i As Long
 
     tProd = (Len(txtProduto.Text) > 0)
     tLote = tProd And (Len(Trim$(cboLote.Text)) > 0)
@@ -603,6 +604,15 @@ Private Sub AtualizarHabilitacao()
     med = tMaq And DurAuto()
     If tMaq Then
         mUnidadeQtd = APS_UnidadeQuantidade(cboMaquina.Text, Trim$(cboCodigo.Text))
+        ' Ao editar, preserva a unidade gravada se a maquina nao mudou, mesmo que o parametro tenha sido alterado depois.
+        If Not mNovo And APS_Ig(cboMaquina.Text, mMaqGravada) Then
+            For i = 1 To mN
+                If APS_Ig(mOps(i).id, mID) And Len(mOps(i).qtdUnidade) > 0 Then
+                    mUnidadeQtd = mOps(i).qtdUnidade
+                    Exit For
+                End If
+            Next i
+        End If
     Else
         mUnidadeQtd = "Comprimidos"
     End If
@@ -825,7 +835,8 @@ Private Function ObterDuracao(ByRef dur As Double, ByRef info As String, _
     Dim unid As String
     Dim d As Double
 
-    unid = APS_UnidadeQuantidade(cboMaquina.Text, Trim$(cboCodigo.Text))
+    unid = mUnidadeQtd
+    If Len(unid) = 0 Then unid = APS_UnidadeQuantidade(cboMaquina.Text, Trim$(cboCodigo.Text))
     comp = APS_ParaQtd(txtQtd.Text)
     cod = Trim$(cboCodigo.Text)
     maq = cboMaquina.Text
@@ -1326,7 +1337,8 @@ Private Function Validar(ByRef o As tOperacao, ByRef msg As String, ByRef temSet
         Exit Function
     End If
 
-    unidQtd = APS_UnidadeQuantidade(cboMaquina.Text, cod)
+    unidQtd = mUnidadeQtd
+    If Len(unidQtd) = 0 Then unidQtd = APS_UnidadeQuantidade(cboMaquina.Text, cod)
     qtdInformada = APS_ParaQtd(txtQtd.Text)
     If (APS_EhSala(cboMaquina.Text) Or APS_EhGranulacao(cboMaquina.Text)) Then
         If Len(Trim$(txtQtd.Text)) = 0 Or qtdInformada <= 0 Then
@@ -1378,7 +1390,8 @@ Private Function Validar(ByRef o As tOperacao, ByRef msg As String, ByRef temSet
     o.Fim = APS_ArredMin(o.ini + o.dur)
     ' Quantidade original e unidade sao gravadas sem conversao. Somente comprimidos alimentam os KPIs de comprimidos.
     o.qtdValor = APS_ParaQtd(txtQtd.Text)
-    o.qtdUnidade = APS_UnidadeQuantidade(cboMaquina.Text, cod)
+    o.qtdUnidade = mUnidadeQtd
+    If Len(o.qtdUnidade) = 0 Then o.qtdUnidade = APS_UnidadeQuantidade(cboMaquina.Text, cod)
     o.comp = 0
     o.caixas = 0
     If APS_Ig(o.qtdUnidade, "Comprimidos") Then
