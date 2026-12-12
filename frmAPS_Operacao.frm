@@ -51,6 +51,7 @@ Attribute cmdCancelar.VB_VarHelpID = -1
 Private WithEvents cmdExcluir As MSForms.CommandButton
 Attribute cmdExcluir.VB_VarHelpID = -1
 Private txtProduto As MSForms.TextBox
+Private lblQtd As MSForms.Label
 Private lblLoteFinal As MSForms.Label
 Private lblCad As MSForms.Label
 Private lblTipo As MSForms.Label
@@ -93,6 +94,7 @@ Private mSetupRotuloExistente As String
 Private mAutoQtd As String          ' ultimo valor preenchido AUTOMATICAMENTE no campo Quantidade (nunca sobrescreve digitacao)
 Private mLegadoManual As Boolean    ' edicao de operacao FETTE antiga (sem quantidade em comprimidos): duracao segue manual
 Private mMaqGravada As String       ' maquina gravada da operacao em edicao
+Private mUnidadeQtd As String
 
 '----------------------------------------------------------
 ' Montagem da tela
@@ -190,7 +192,7 @@ Private Sub MontarTela()
     Set txtInicio = NovoTexto("txtInicio", cx, y, cw, 18)
     y = y + p
 
-    NovoLabel "lb7", "Quantidade (comprimidos)", lx, y + 3, 118, 14
+    Set lblQtd = NovoLabel("lb7", "Quantidade", lx, y + 3, 118, 14)
     Set txtQtd = NovoTexto("txtQtd", cx, y, cw, 18)
     y = y + p
 
@@ -415,11 +417,11 @@ Private Sub CarregarExistente()
     CarregarMaquinas
     SelecionarItem cboMaquina, o.maquina, True
 
-    If o.comp > 0 Then
+    If o.qtdValor > 0 Then
+        txtQtd.Text = APS_FmtQtd(o.qtdValor)
+    ElseIf o.comp > 0 Then
         txtQtd.Text = APS_FmtQtd(o.comp)
-    ElseIf o.caixas > 0 Then
-        ' operacao antiga (so caixas): mostra os comprimidos equivalentes (caixas x 30, a mesma conversao ja usada pela Mediseal).
-        ' Nada e regravado ate o usuario salvar.
+    ElseIf o.caixas > 0 And Not APS_EhSala(o.maquina) Then
         txtQtd.Text = APS_FmtQtd(Round(o.caixas * APS_CP_CAIXA, 0))
     End If
 
@@ -563,6 +565,8 @@ Private Sub PreencherLotePadrao()
     Dim lp As Double, cur As String
 
     If Len(Trim$(cboCodigo.Text)) = 0 Then Exit Sub
+    ' Capacidade de Sala/WET nao e quantidade real do lote: nunca preencher automaticamente.
+    If APS_EhSala(cboMaquina.Text) Or APS_EhGranulacao(cboMaquina.Text) Then Exit Sub
 
     If Len(cboMaquina.Text) > 0 Then lp = APS_ParLote(cboMaquina.Text, Trim$(cboCodigo.Text))
     If lp <= 0 Then lp = APS_LotePadraoProduto(Trim$(cboCodigo.Text))
@@ -593,6 +597,12 @@ Private Sub AtualizarHabilitacao()
     tLote = tProd And (Len(Trim$(cboLote.Text)) > 0)
     tMaq = tLote And (Len(cboMaquina.Text) > 0)
     med = tMaq And DurAuto()
+    If tMaq Then
+        mUnidadeQtd = APS_UnidadeQuantidade(cboMaquina.Text, Trim$(cboCodigo.Text))
+    Else
+        mUnidadeQtd = "Comprimidos"
+    End If
+    If Not lblQtd Is Nothing Then lblQtd.Caption = "Quantidade (" & LCase$(mUnidadeQtd) & ")"
 
     cboLote.Enabled = tProd
     cboMaquina.Enabled = tLote
@@ -810,11 +820,13 @@ Private Function ObterDuracao(ByRef dur As Double, ByRef info As String, _
     Dim unid As String
     Dim d As Double
 
+    unid = APS_UnidadeQuantidade(cboMaquina.Text, Trim$(cboCodigo.Text))
     comp = APS_ParaQtd(txtQtd.Text)
     cod = Trim$(cboCodigo.Text)
     maq = cboMaquina.Text
+    If APS_Ig(unid, "kg") Then comp = 0
 
-    If comp > 0 Then
+    If comp > 0 And APS_Ig(unid, "Comprimidos") Then
         If comp <> Int(comp) Then
             info = "A quantidade do lote deve ser um n" & ChrW(250) & "mero inteiro de comprimidos."
             Exit Function
@@ -955,8 +967,10 @@ Private Function ObterDuracao(ByRef dur As Double, ByRef info As String, _
 
             info = "Dura" & ChrW(231) & ChrW(227) & "o manual: " & APS_FmtDur(dur)
 
+            If Len(Trim$(txtQtd.Text)) > 0 Then
+                info = info & vbCr & "Quantidade: " & APS_FmtQtd(APS_ParaQtd(txtQtd.Text)) & " " & LCase$(unid)
+            End If
             If comp > 0 Then
-                info = info & vbCr & "Quantidade: " & APS_FmtQtd(comp) & " comprimidos"
                 cpc = APS_ParCPC(maq, cod)
                 If cpc > 0 Then
                     info = info & " (" & APS_FmtQtd(Round(comp / cpc, 2)) & " caixas)"
@@ -1346,15 +1360,18 @@ Private Function Validar(ByRef o As tOperacao, ByRef msg As String, ByRef temSet
     o.atraso = APS_ArredMin(atrMin / 1440#)
     o.dur = APS_ArredMin(dur + o.atraso)          ' total programado; a coluna Duracao grava so a ORIGINAL (APS_DurOriginal)
     o.Fim = APS_ArredMin(o.ini + o.dur)
-    ' quantidade OFICIAL em comprimidos; caixas = quantidade derivada (so para os calculos e demais modulos)
-    o.comp = APS_ParaQtd(txtQtd.Text)
-    If o.comp > 0 Then
-        cpcx = APS_ParCPC(cboMaquina.Text, cod)
-        If cpcx <= 0 Then cpcx = APS_CP_CAIXA      ' sem conteudo por caixa cadastrado: constante ja existente (so informativo)
-        o.caixas = o.comp / cpcx
-    Else
-        o.comp = 0
-        o.caixas = 0
+    ' Quantidade original e unidade sao gravadas sem conversao. Somente comprimidos alimentam os KPIs de comprimidos.
+    o.qtdValor = APS_ParaQtd(txtQtd.Text)
+    o.qtdUnidade = APS_UnidadeQuantidade(cboMaquina.Text, cod)
+    o.comp = 0
+    o.caixas = 0
+    If APS_Ig(o.qtdUnidade, "Comprimidos") Then
+        o.comp = o.qtdValor
+        If o.comp > 0 Then
+            cpcx = APS_ParCPC(cboMaquina.Text, cod)
+            If cpcx <= 0 Then cpcx = APS_CP_CAIXA
+            o.caixas = o.comp / cpcx
+        End If
     End If
     o.status = cboStatus.Text
 
