@@ -566,7 +566,11 @@ Private Sub PreencherLotePadrao()
 
     If Len(Trim$(cboCodigo.Text)) = 0 Then Exit Sub
     ' Capacidade de Sala/WET nao e quantidade real do lote: nunca preencher automaticamente.
-    If APS_EhSala(cboMaquina.Text) Or APS_EhGranulacao(cboMaquina.Text) Then Exit Sub
+    If APS_EhSala(cboMaquina.Text) Or APS_EhGranulacao(cboMaquina.Text) Then
+        If Trim$(txtQtd.Text) = mAutoQtd Then txtQtd.Text = ""
+        mAutoQtd = ""
+        Exit Sub
+    End If
 
     If Len(cboMaquina.Text) > 0 Then lp = APS_ParLote(cboMaquina.Text, Trim$(cboCodigo.Text))
     If lp <= 0 Then lp = APS_LotePadraoProduto(Trim$(cboCodigo.Text))
@@ -603,6 +607,7 @@ Private Sub AtualizarHabilitacao()
         mUnidadeQtd = "Comprimidos"
     End If
     If Not lblQtd Is Nothing Then lblQtd.Caption = "Quantidade (" & LCase$(mUnidadeQtd) & ")"
+    If tMaq And (APS_EhSala(cboMaquina.Text) Or APS_EhGranulacao(cboMaquina.Text)) Then lblLoteFinal.Caption = ""
 
     cboLote.Enabled = tProd
     cboMaquina.Enabled = tLote
@@ -1271,6 +1276,8 @@ Private Function Validar(ByRef o As tOperacao, ByRef msg As String, ByRef temSet
     Dim p2 As Double
     Dim atrMin As Long
     Dim cpcx As Double
+    Dim unidQtd As String
+    Dim qtdInformada As Double
 
     cod = Trim$(cboCodigo.Text)
 
@@ -1317,6 +1324,15 @@ Private Function Validar(ByRef o As tOperacao, ByRef msg As String, ByRef temSet
     If h < 0 Then
         msg = "Hor" & ChrW(225) & "rio inv" & ChrW(225) & "lido (use hh:mm)."
         Exit Function
+    End If
+
+    unidQtd = APS_UnidadeQuantidade(cboMaquina.Text, cod)
+    qtdInformada = APS_ParaQtd(txtQtd.Text)
+    If (APS_EhSala(cboMaquina.Text) Or APS_EhGranulacao(cboMaquina.Text)) Then
+        If Len(Trim$(txtQtd.Text)) = 0 Or qtdInformada <= 0 Then
+            msg = "Informe a quantidade da opera" & ChrW(231) & ChrW(227) & "o em " & LCase$(unidQtd) & "."
+            Exit Function
+        End If
     End If
 
     If Not ObterDuracao(dur, info, velBase, oee) Then
