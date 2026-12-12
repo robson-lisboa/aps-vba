@@ -3521,8 +3521,8 @@ End Sub
 '==========================================================
 ' Colunas de dados / coluna OP
 '==========================================================
-' Ultima coluna de DADOS da operacao = tudo antes da coluna ID tecnica. Substitui o "10" fixo, para que a
-' coluna OP (e qualquer outra inserida antes do ID) entre na limpeza, na assinatura, no formato e nos eventos.
+' Ultima coluna de dados = ultimo cabecalho existente na linha 1. Inclui tambem colunas tecnicas e de quantidade
+' criadas depois do ID, para que assinatura, limpeza, formato e eventos acompanhem todos os campos persistidos.
 Public Function APS_NColDados(ByVal ws As Worksheet) As Long
     Dim c As Long
 
