@@ -414,6 +414,9 @@ Private Sub CarregarExistente()
 
     cboLote.Text = o.lote
 
+    ' Define a maquina original antes de disparar o evento Change do combo.
+    ' Assim AtualizarHabilitacao consegue preservar a unidade salva da operacao.
+    mMaqGravada = o.maquina
     CarregarMaquinas
     SelecionarItem cboMaquina, o.maquina, True
 
@@ -425,7 +428,6 @@ Private Sub CarregarExistente()
         txtQtd.Text = APS_FmtQtd(Round(o.caixas * APS_CP_CAIXA, 0))
     End If
 
-    mMaqGravada = o.maquina
     mLegadoManual = APS_EhFette(o.maquina) And Not (o.comp > 0) And Not o.SemDur
 
     If Not o.SemDur Then
