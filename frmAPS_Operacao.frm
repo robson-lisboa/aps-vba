@@ -849,7 +849,9 @@ Private Function ObterDuracao(ByRef dur As Double, ByRef info As String, _
         End If
     End If
 
-    If DurAuto() And APS_ParVel(maq, cod) > 0 Then
+    ' Sala de Mistura e Granulacao/WET sempre usam duracao manual.
+    ' Mesmo que exista velocidade cadastrada por engano, nao calcular tempo por comprimidos.
+    If DurAuto() And Not APS_EhSala(maq) And Not APS_EhGranulacao(maq) And APS_ParVel(maq, cod) > 0 Then
 
         ' PARAMETROS CADASTRADOS (FETTE / Mediseal): comprimidos -> caixas -> tempo nominal -> tempo com OEE
         velNom = APS_ParVel(maq, cod)
