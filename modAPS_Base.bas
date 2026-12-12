@@ -1667,6 +1667,17 @@ Public Function APS_ColQComp(ByVal ws As Worksheet, Optional ByVal criar As Bool
     APS_ColQComp = c
 End Function
 
+' Migra a estrutura tecnica sem alterar as colunas visiveis da operacao.
+' Executada ao abrir o arquivo para que toda operacao nova/alterada tenha onde persistir OEE.
+Public Sub APS_GarantirColunasTecnicas()
+    Dim ws As Worksheet
+    Set ws = APS_Aba(APS_ABA_OPS)
+    If ws Is Nothing Then Exit Sub
+    Call APS_ColID(ws, True)
+    Call APS_ColTecnica(ws, H_OEE(), True)
+    Call APS_ColTecnica(ws, H_VEL(), True)
+End Sub
+
 ' Colunas tecnicas persistentes (OEE e velocidade-base). Sao criadas sem mover
 ' as colunas de dados existentes e ficam ocultas para nao poluir a interface.
 Public Function APS_ColTecnica(ByVal ws As Worksheet, ByVal cab As String, _
@@ -3241,6 +3252,9 @@ Public Sub APS_AoAbrir()
     On Error Resume Next
     APS_PrepararMes
     If Err.Number <> 0 Then falhas = falhas & "- Preparar mes: " & Err.Description & vbCrLf: Err.Clear
+
+    APS_GarantirColunasTecnicas
+    If Err.Number <> 0 Then falhas = falhas & "- Colunas tecnicas (OEE/velocidade): " & Err.Description & vbCrLf: Err.Clear
 
     ' cabecalho azul, dados normais (limpa azul copiado para linhas de dados)
     APS_CorrigirFormatoDados
