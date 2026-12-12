@@ -621,9 +621,8 @@ Public Function APS_ParVelUnid(ByVal maq As String, ByVal cod As String) As Stri
     If APS_RegBuscar(PAR_VEL, maq, cod, v, u) Then APS_ParVelUnid = u
 End Function
 
-' Duracao automatica somente quando existe uma velocidade utilizavel.
-' Mediseal aceita velocidade cadastrada nos parametros ou a velocidade-base legada do produto.
-' FETTE depende exclusivamente da velocidade cadastrada para a combinacao maquina/produto.
+' Duracao automatica somente quando existe velocidade cadastrada para a combinacao maquina/produto.
+' Velocidade-base legada e tratada no formulario exclusivamente para edicao de operacoes antigas.
 Public Function APS_DurAutomatica(ByVal maq As String, ByVal cod As String) As Boolean
     ' Novas operacoes usam somente a velocidade cadastrada para a combinacao maquina/produto.
     ' Velocidade-base legada e preservada separadamente apenas ao editar operacoes antigas.
@@ -773,8 +772,6 @@ Public Function APS_ResumoCadastro(ByVal maq As String, ByVal cod As String, ByR
     If APS_ParUsaVelocidade(maq) Then
         If vel > 0 Then
             s = s & vbCr & "Velocidade: " & APS_ParFmtNum(APS_ParTexto(vel)) & " " & LCase$(APS_ParVelUnid(maq, cod))
-        ElseIf APS_EhMediseal(maq) Then
-            s = s & vbCr & "Velocidade: n" & ChrW(227) & "o cadastrada (usa a velocidade-base existente do produto)"
         Else
             s = s & vbCr & "Velocidade: n" & ChrW(227) & "o cadastrada (dura" & ChrW(231) & ChrW(227) & "o manual)"
             faltando = True
