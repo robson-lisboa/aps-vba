@@ -3482,7 +3482,7 @@ Private Sub MarcarStatusLinha(ByVal linha As Long)
     n = APS_LerOps(ops)
     For i = 1 To n
         If ops(i).linha = linha Then
-            APS_MapaMarcar linha, ops(i).ini, ops(i).Fim
+            APS_MapaMarcar ops(i).id, ops(i).ini, ops(i).Fim
             Exit For
         End If
     Next i
