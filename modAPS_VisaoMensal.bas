@@ -339,7 +339,7 @@ Public Sub APS_VM_Atualizar()
     Dim totComp As Double, totKg As Double, semQtd As Long, semData As Long, ignSetup As Long
     Dim minAno As Long, maxAno As Long, lo As Long, hi As Long
     Dim maqs As Collection, listaMaq() As String, nMaq As Long, chave As String
-    Dim evt As Boolean, passo As String, msg As String, vm As Variant, v As Variant, fixos As Variant
+    Dim evt As Boolean, passo As String, msg As String, vm As Variant, v As Variant, fixos As Variant, unidade As String
     Dim stSel As Variant
 
     If mOcup Then Exit Sub
@@ -522,18 +522,18 @@ Prox:
         If Not IsError(v) And IsNumeric(v) And Not IsEmpty(v) Then
             If CDbl(v) > 0 Then
                 maq = VM_Txt(dados(j, cMaq))
-                st = ""
-                If cQUni > 0 Then st = VM_Txt(dados(j, cQUni))
-                If Len(st) = 0 Then
+                unidade = ""
+                If cQUni > 0 Then unidade = VM_Txt(dados(j, cQUni))
+                If Len(unidade) = 0 Then
                     If APS_EhSala(maq) Then
-                        st = "kg"
+                        unidade = "kg"
                     Else
-                        st = "Comprimidos"
+                        unidade = "Comprimidos"
                     End If
                 End If
-                out(i, 7) = Format$(CDbl(v), "#,##0.###") & " " & st
-                If VM_Norm(st) = "kg" Then totKg = totKg + CDbl(v)
-                If VM_Norm(st) = "comprimidos" Then totComp = totComp + CDbl(v)
+                out(i, 7) = Format$(CDbl(v), "#,##0.###") & " " & unidade
+                If VM_Norm(unidade) = "kg" Then totKg = totKg + CDbl(v)
+                If VM_Norm(unidade) = "comprimidos" Then totComp = totComp + CDbl(v)
             End If
         End If
         If CStr(out(i, 7)) = ChrW(8212) And cQcp > 0 Then
