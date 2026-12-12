@@ -2014,7 +2014,7 @@ End Sub
 ' Compacta a lista apos uma exclusao, sem apagar linhas da planilha.
 ' Move o registro completo (incluindo ID tecnico) para cima; o ID nunca e renumerado.
 Public Sub APS_CompactarOperacoes(ByVal ws As Worksheet)
-    Dim cCod As Long, cPro As Long, cLot As Long, cId As Long
+    Dim cCod As Long, cPro As Long, cLot As Long, cId As Long, cIni As Long
     Dim ultima As Long, ultimaCol As Long, destino As Long, origem As Long
 
     If ws Is Nothing Then Exit Sub
@@ -2022,7 +2022,8 @@ Public Sub APS_CompactarOperacoes(ByVal ws As Worksheet)
     cPro = APS_Col(ws, H_PRO())
     cLot = APS_Col(ws, H_LOT())
     cId = APS_Col(ws, H_ID())
-    If cCod = 0 Or cPro = 0 Or cLot = 0 Or cId = 0 Then Exit Sub
+    cIni = APS_Col(ws, H_INI())
+    If cCod = 0 Or cPro = 0 Or cLot = 0 Or cId = 0 Or cIni = 0 Then Exit Sub
 
     ultima = ws.Cells(ws.Rows.Count, cPro).End(xlUp).Row
     If ws.Cells(ws.Rows.Count, cCod).End(xlUp).Row > ultima Then ultima = ws.Cells(ws.Rows.Count, cCod).End(xlUp).Row
@@ -2057,6 +2058,17 @@ Public Sub APS_CompactarOperacoes(ByVal ws As Worksheet)
         destino = destino + 1
     Loop
     Application.CutCopyMode = False
+
+    ' Ordena a lista inteira pela data/hora de inicio (passado -> futuro), movendo todas as colunas juntas.
+    ' IDs e quantidades tecnicas acompanham a linha; Setup permanece na propria operacao.
+    ultima = ws.Cells(ws.Rows.Count, cPro).End(xlUp).Row
+    If ultima > 2 Then
+        ultimaCol = ws.Cells(1, ws.Columns.Count).End(xlToLeft).Column
+        With ws.Range(ws.Cells(1, 1), ws.Cells(ultima, ultimaCol))
+            .Sort Key1:=ws.Cells(1, cIni), Order1:=xlAscending, Header:=xlYes, _
+                  Orientation:=xlTopToBottom, MatchCase:=False
+        End With
+    End If
 End Sub
 
 ' Grava so a identidade (Codigo, Produto, Lote, Maquina) de uma linha ja existente
@@ -2379,6 +2391,8 @@ Public Function APS_SalvarOperacao(ByRef nv As tOperacao, ByVal ehNovo As Boolea
     Next i
     If setupDias >= 0 And APS_Ativa(ops(k)) Then APS_RemoverAuxDaProducao ops, n, ops(k).id, 0   ' linha de Setup antiga, se existir
     If manual Then APS_MapaMarcar ops(k).linha, ops(k).ini, ops(k).Fim
+    ' Compacta e ordena a aba fisica pela data/hora, preservando a linha inteira e os IDs.
+    APS_CompactarOperacoes wsO
     ' operacao existente movida para um horario POSTERIOR sem encostar no antigo: o espaco que ela deixou
     ' e um vao aberto por evento e pode ser fechado (as seguintes voltam), como na exclusao.
     If temAnt And mudouHorario Then
