@@ -1261,8 +1261,9 @@ End Sub
 
 '----------------------------------------------------------
 ' Leitura de 02_Operacoes
-' ID e OEE nao sao obrigatorios nem existem na planilha.
-' O ID tecnico e mantido internamente pela linha da operacao.
+' ID, OEE e velocidade-base sao colunas tecnicas auxiliares.
+' A rotina de abertura garante sua existencia; a leitura preserva
+' os valores gravados para que a edicao recupere os mesmos parametros.
 '----------------------------------------------------------
 Public Function APS_LerOps(ByRef ops() As tOperacao) As Long
     Dim ws As Worksheet, r As Long, ult As Long, n As Long
