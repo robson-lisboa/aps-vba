@@ -559,6 +559,10 @@ Private Function DurAuto() As Boolean
     If Len(cboMaquina.Text) = 0 Then Exit Function
     If mLegadoManual And APS_Ig(cboMaquina.Text, mMaqGravada) Then Exit Function
     DurAuto = APS_DurAutomatica(cboMaquina.Text, Trim$(cboCodigo.Text))
+    ' Preserva a velocidade-base de operacoes Mediseal antigas ja gravadas.
+    If Not DurAuto And APS_EhMediseal(cboMaquina.Text) Then
+        If mVelGravada > 0 And APS_Ig(Trim$(cboCodigo.Text), mCodGravado) Then DurAuto = True
+    End If
 End Function
 
 ' Lote padrao (comprimidos) da combinacao maquina + produto. So preenche com o campo vazio ou ainda com o ultimo valor
