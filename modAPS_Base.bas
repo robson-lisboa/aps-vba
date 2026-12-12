@@ -88,6 +88,8 @@ Public Type tOperacao
     idPai As String      ' ID da producao a que a linha SETUP/LIMPEZA pertence
     rotAux As String     ' rotulo do parametro escolhido (ex.: "Setup D")
     atraso As Double     ' tempo ADICIONAL de programacao (dias), no fim da producao. dur (em memoria) = duracao original + atraso
+    qtdValor As Double   ' quantidade informada pelo usuario, sem conversao
+    qtdUnidade As String ' kg ou Comprimidos
 End Type
 
 '----------------------------------------------------------
@@ -176,14 +178,56 @@ Public Function H_QCP() As String
     H_QCP = "Quantidade (comprimidos)"
 End Function
 
+Public Function H_QVAL() As String
+    H_QVAL = "Quantidade informada"
+End Function
+
+Public Function H_QUNI() As String
+    H_QUNI = "Unidade da quantidade"
+End Function
+
+' Unidade operacional: Sala de Mistura trabalha em kg; WET/Granulacao respeita a unidade configurada.
+Public Function APS_UnidadeQuantidade(ByVal maq As String, ByVal cod As String) As String
+    If APS_EhSala(maq) Then
+        APS_UnidadeQuantidade = "kg"
+    ElseIf APS_EhGranulacao(maq) Then
+        APS_UnidadeQuantidade = APS_CapacidadeUnidade(maq, cod)
+        If Len(APS_UnidadeQuantidade) = 0 Then APS_UnidadeQuantidade = "kg"
+    Else
+        APS_UnidadeQuantidade = "Comprimidos"
+    End If
+End Function
+
+' Cria coluna visivel sem alterar as colunas legadas.
+Public Function APS_ColQuantidade(ByVal ws As Worksheet, ByVal cab As String, Optional ByVal criar As Boolean = False) As Long
+    Dim c As Long
+    c = APS_Col(ws, cab)
+    If c = 0 And criar Then
+        c = ws.Cells(1, ws.Columns.Count).End(xlToLeft).Column + 1
+        With ws.Cells(1, c)
+            .Value = cab
+            .Interior.Color = RGB(31, 78, 120)
+            .Font.Color = RGB(255, 255, 255)
+            .Font.Bold = True
+            .HorizontalAlignment = xlCenter
+        End With
+    End If
+    APS_ColQuantidade = c
+End Function
+
 ' Comprimidos da operacao: a quantidade oficial (coluna Quantidade (comprimidos)) ou, em operacao antiga so com
 ' caixas, caixas x APS_CP_CAIXA (a conversao que o Painel ja usava). Nao grava nada.
 Public Function APS_CompDaOp(ByRef o As tOperacao) As Double
+    If APS_Ig(o.qtdUnidade, "kg") Then Exit Function
     If o.comp > 0 Then
         APS_CompDaOp = o.comp
     Else
         APS_CompDaOp = o.caixas * APS_CP_CAIXA
     End If
+End Function
+
+Private Function APS_CompDaOpLegacy(ByVal comp As Double, ByVal caixas As Double) As Double
+    If comp > 0 Then APS_CompDaOpLegacy = comp Else APS_CompDaOpLegacy = caixas * APS_CP_CAIXA
 End Function
 
 Public Function H_DUR() As String
@@ -1276,6 +1320,7 @@ Public Function APS_LerOps(ByRef ops() As tOperacao) As Long
     Dim x As Variant, mq As String
     Dim cSet As Long, setDur() As Double, nProd As Long
     Dim cAtr As Long, atr As Double, durCol As Double
+    Dim cQVal As Long, cQUni As Long
 
     APS_OpsIgnoradas = 0
     ReDim ops(1 To 1)
@@ -1310,6 +1355,8 @@ Public Function APS_LerOps(ByRef ops() As tOperacao) As Long
     cOee = APS_Col(ws, H_OEE())
     cVel = APS_Col(ws, H_VEL())
     cQcp = APS_Col(ws, H_QCP())
+    cQVal = APS_ColQuantidade(ws, H_QVAL())
+    cQUni = APS_ColQuantidade(ws, H_QUNI())
     cSet = APS_Col(ws, H_SET())
     cAtr = APS_Col(ws, H_ATR())
 
@@ -1416,6 +1463,24 @@ Public Function APS_LerOps(ByRef ops() As tOperacao) As Long
                                 .caixas = CDbl(x)
                             End If
                         End If
+                    End If
+
+                    If cQVal > 0 Then
+                        x = ws.Cells(r, cQVal).Value2
+                        If Not IsError(x) And IsNumeric(x) And Not IsEmpty(x) Then .qtdValor = CDbl(x)
+                    End If
+                    If cQUni > 0 Then .qtdUnidade = APS_Txt(ws.Cells(r, cQUni).Value)
+                    If Len(.qtdUnidade) = 0 Then
+                        If APS_EhSala(.maquina) Then
+                            .qtdUnidade = "kg"
+                            If .qtdValor <= 0 And .caixas > 0 Then .qtdValor = .caixas
+                        ElseIf .comp > 0 Or .caixas > 0 Then
+                            .qtdUnidade = "Comprimidos"
+                            If .qtdValor <= 0 Then .qtdValor = APS_CompDaOpLegacy(.comp, .caixas)
+                        End If
+                    End If
+                    If .qtdValor <= 0 Then
+                        If .comp > 0 Then .qtdValor = .comp ElseIf .caixas > 0 And Not APS_EhSala(.maquina) Then .qtdValor = .caixas * APS_CP_CAIXA
                     End If
 
                     If cQcp > 0 Then
@@ -1918,7 +1983,7 @@ Limpeza:
 End Function
 ' Limpa uma linha de dados (A:J e o ID da coluna K). A linha nao e excluida fisicamente.
 Public Sub APS_LimparLinha(ByVal ws As Worksheet, ByVal linha As Long)
-    Dim cId As Long, cOeeL As Long, cVelL As Long, cQcpL As Long
+    Dim cId As Long, cOeeL As Long, cVelL As Long, cQcpL As Long, cQValL As Long, cQUniL As Long
 
     If linha < 2 Then Exit Sub
 
@@ -1930,6 +1995,10 @@ Public Sub APS_LimparLinha(ByVal ws As Worksheet, ByVal linha As Long)
     ' Quantidade em comprimidos pode estar depois da coluna ID em planilhas migradas.
     cQcpL = APS_Col(ws, H_QCP())
     If cQcpL > 0 Then ws.Cells(linha, cQcpL).ClearContents
+    cQValL = APS_ColQuantidade(ws, H_QVAL())
+    If cQValL > 0 Then ws.Cells(linha, cQValL).ClearContents
+    cQUniL = APS_ColQuantidade(ws, H_QUNI())
+    If cQUniL > 0 Then ws.Cells(linha, cQUniL).ClearContents
 
     ' OEE e velocidade-base fazem parte da operacao: saem junto
     cOeeL = APS_Col(ws, H_OEE())
@@ -2025,6 +2094,7 @@ Public Sub APS_GravarOp(ByRef o As tOperacao)
     Dim cPla As Long, cObs As Long, cQtd As Long, cDur As Long
     Dim cId As Long, idAnt As String
     Dim cOrd As Long, cOee As Long, cVel As Long, cAtr As Long, cQcp As Long
+    Dim cQVal As Long, cQUni As Long
 
     Set ws = APS_Aba(APS_ABA_OPS)
 
@@ -2049,6 +2119,8 @@ Public Sub APS_GravarOp(ByRef o As tOperacao)
     cOrd = APS_Col(ws, H_ORD())
     cAtr = APS_Col(ws, H_ATR())
     cQcp = APS_ColQComp(ws, o.comp > 0)     ' so cria a coluna quando ha quantidade em comprimidos para gravar
+    cQVal = APS_ColQuantidade(ws, H_QVAL(), True)
+    cQUni = APS_ColQuantidade(ws, H_QUNI(), True)
 
     If cCod = 0 Or cPro = 0 Or cLot = 0 Or cMaq = 0 Or _
        cIni = 0 Or cFim = 0 Or cPla = 0 Then Exit Sub
@@ -2140,12 +2212,25 @@ Public Sub APS_GravarOp(ByRef o As tOperacao)
     End If
 
     If cQtd > 0 Then
-        If o.caixas > 0 Then
+        If o.comp > 0 And o.caixas > 0 Then
             ws.Cells(r, cQtd).NumberFormat = "General"
             ws.Cells(r, cQtd).Value2 = o.caixas
         Else
             ws.Cells(r, cQtd).ClearContents
         End If
+    End If
+
+    ' Quantidade original informada: gravada sem conversao em colunas visiveis.
+    If cQVal > 0 Then
+        If o.qtdValor > 0 Then
+            ws.Cells(r, cQVal).NumberFormat = "#,##0.###"
+            ws.Cells(r, cQVal).Value2 = o.qtdValor
+        Else
+            ws.Cells(r, cQVal).ClearContents
+        End If
+    End If
+    If cQUni > 0 Then
+        If Len(o.qtdUnidade) > 0 Then ws.Cells(r, cQUni).Value = o.qtdUnidade Else ws.Cells(r, cQUni).ClearContents
     End If
 
     ' Quantidade OFICIAL em comprimidos (a coluna de caixas acima e a quantidade derivada, usada pelos demais modulos)
