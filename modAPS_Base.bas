@@ -1496,6 +1496,7 @@ Public Function APS_LerOps(ByRef ops() As tOperacao) As Long
                             End If
                         End If
                     End If
+                    If .qtdValor <= 0 And APS_Ig(.qtdUnidade, "Comprimidos") And .comp > 0 Then .qtdValor = .comp
 
                     dur = 0
 
