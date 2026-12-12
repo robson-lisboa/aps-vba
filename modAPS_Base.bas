@@ -20,7 +20,7 @@ Option Explicit
 ' 9  Quantidade de Caixas
 ' 10 Duracao
 '
-' ID, OEE e Velocidade-base NAO sao colunas da planilha.
+' ID, OEE e Velocidade-base sao colunas tecnicas ocultas da planilha.
 '==========================================================
 
 Public Const APS_ABA_OPS As String = "02_Operacoes"
@@ -1673,7 +1673,7 @@ Public Function APS_CodigoDoLote(ByRef ops() As tOperacao, _
 End Function
 
 '----------------------------------------------------------
-' ID tecnico interno (coluna "ID" de 02_Operacoes = K, oculta)
+' ID tecnico interno (coluna "ID" de 02_Operacoes, oculta; localizada pelo cabecalho).
 ' OP <> ID INTERNO <> LINHA: o ID mora na coluna K e nunca depende da posicao da linha.
 ' Mover, inserir ou apagar linhas nao muda o ID. O contador (nome oculto APS_CFG_PROXID,
 ' mesma tecnica das demais configuracoes) guarda o ultimo ID emitido: um ID emitido nunca
@@ -1699,6 +1699,7 @@ Public Function APS_ColID(ByVal ws As Worksheet, Optional ByVal criar As Boolean
         End With
     End If
 
+    If c > 0 Then ws.Columns(c).Hidden = True
     APS_ColID = c
 End Function
 
