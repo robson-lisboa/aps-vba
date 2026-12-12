@@ -760,10 +760,27 @@ Private Sub cboLote_Change()
 End Sub
 
 Private Sub cboMaquina_Change()
+    Dim unidadeAnterior As String
+
     If mBloq > 0 Then Exit Sub
 
+    unidadeAnterior = mUnidadeQtd
     PreencherLotePadrao
     AtualizarHabilitacao
+
+    ' Nao reinterpretar silenciosamente uma quantidade digitada quando a troca de maquina muda a unidade.
+    ' Lote automatico da nova maquina e preservado; quantidade manual exige nova digitacao.
+    If Len(Trim$(txtQtd.Text)) > 0 And Len(unidadeAnterior) > 0 And _
+       Not APS_Ig(unidadeAnterior, mUnidadeQtd) And txtQtd.Text <> mAutoQtd Then
+        mBloq = mBloq + 1
+        txtQtd.Text = ""
+        mBloq = mBloq - 1
+        mAutoQtd = ""
+        MsgBox "A unidade da quantidade mudou de " & LCase$(unidadeAnterior) & " para " & _
+               LCase$(mUnidadeQtd) & "." & vbCrLf & _
+               "Informe novamente a quantidade para a nova maquina.", vbInformation, APS_TITULO
+    End If
+
     Recalcular
 End Sub
 
