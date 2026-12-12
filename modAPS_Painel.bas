@@ -16,7 +16,7 @@ Option Explicit
 ' NAO grava em 02_Operacoes, 1_Planejamento nem no calendario; NAO altera cards, motor, formularios ou diagnostico.
 '
 ' Regras de calculo (inalteradas):
-'  * Comprimidos = Caixas x APS_CP_CAIXA (30). E quantidade PLANEJADA; nao existe registro de producao real.
+'  * Comprimidos planejados usam a quantidade salva em comprimidos; kg fica fora desse total. Nao ha registro de producao real.
 '  * Operacao no periodo = a que se SOBREPOE ao periodo [inicio, fim+1 dia). Cancelada nao conta.
 '  * Quantidade e horas de uma operacao que atravessa o periodo sao proporcionais ao TEMPO DE TRABALHO (calendario).
 '  * Ocupacao = (horas de producao + Setup + Limpeza) / horas de trabalho do calendario no periodo.
