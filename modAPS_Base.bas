@@ -2379,7 +2379,7 @@ Public Function APS_SalvarOperacao(ByRef nv As tOperacao, ByVal ehNovo As Boolea
         End If
     Next i
     If setupDias >= 0 And APS_Ativa(ops(k)) Then APS_RemoverAuxDaProducao ops, n, ops(k).id, 0   ' linha de Setup antiga, se existir
-    If manual Then APS_MapaMarcar ops(k).linha, ops(k).ini, ops(k).Fim
+    If manual Then APS_MapaMarcar ops(k).id, ops(k).ini, ops(k).Fim
     ' Compacta e ordena a aba fisica pela data/hora, preservando a linha inteira e os IDs.
     APS_CompactarOperacoes wsO
     ' operacao existente movida para um horario POSTERIOR sem encostar no antigo: o espaco que ela deixou
