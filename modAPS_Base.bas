@@ -3526,12 +3526,19 @@ End Sub
 Public Function APS_NColDados(ByVal ws As Worksheet) As Long
     Dim c As Long
 
-    c = APS_Col(ws, H_ID())
-    If c > 1 Then
-        APS_NColDados = c - 1
-    Else
+    If ws Is Nothing Then
         APS_NColDados = 10
+        Exit Function
     End If
+
+    ' As colunas de quantidade, OEE e velocidade podem ser criadas DEPOIS
+    ' da coluna tecnica ID. Por isso, ID - 1 nao representa mais o fim dos
+    ' dados: assinatura, eventos, limpeza e formatacao precisam considerar
+    ' todas as colunas cujo cabecalho existe na linha 1.
+    c = ws.Cells(1, ws.Columns.Count).End(xlToLeft).Column
+    If c < 10 Then c = 10
+
+    APS_NColDados = c
 End Function
 
 ' Garante a coluna OP logo depois de Produto. Idempotente: so insere se ainda nao existir. A insercao e feita
