@@ -514,7 +514,7 @@ Private Sub AtualizarProduto()
             txtProduto.Text = nomes(i)
 
             If lotes(i) > 0 Then
-                lblLoteFinal.Caption = "Lote final: " & APS_FmtQtd(lotes(i)) & " caixas"
+                lblLoteFinal.Caption = "Quantidade final do lote: " & APS_FmtQtd(lotes(i)) & " comprimidos"
             End If
 
             Exit For
